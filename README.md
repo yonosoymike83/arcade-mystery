@@ -6,7 +6,7 @@ Current games:
 - Snake
 - Arkanoid
 - Tetris
-- 
+  
 Upcoming:
 - Space Invaders
 - Pacman
