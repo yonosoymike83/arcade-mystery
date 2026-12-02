@@ -64,3 +64,4 @@ footer { flex-shrink:0; height:18px; text-align:center; color:#58708f; font-size
   .pixel-car { margin:4px; }
   .instructions { margin:6px 0 10px; }
 }
+\n/* v3: cleaner arcade presentation */\n#game-frame { image-rendering: pixelated; }\n

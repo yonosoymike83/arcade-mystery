@@ -1,6 +1,8 @@
 (() => {
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
+  const playerSprite = new Image(); playerSprite.src = 'car-player.png';
+  const palmSprite = new Image(); palmSprite.src = 'palm.png';
   const speedEl = document.getElementById('speed');
   const distanceEl = document.getElementById('distance');
   const scoreEl = document.getElementById('score');
@@ -56,37 +58,12 @@
     ctx.fillStyle='#4b9b55'; ctx.fillRect(0,horizon,W,H-horizon);
   }
 
-  function drawTree(x,y,size) {
-    // Palma de silueta clásica: tronco curvado y hojas largas en abanico.
-    if (size < 2) return;
+  function drawTree(x,y,size,flip=false) {
+    if (size < 3 || !palmSprite.complete || !palmSprite.naturalWidth) return;
     ctx.save();
     ctx.translate(x,y);
-    ctx.scale(size,size);
-    ctx.lineCap='round'; ctx.lineJoin='round';
-    // sombra sobre el terreno
-    ctx.fillStyle='#1b493b55'; ctx.beginPath(); ctx.ellipse(.02,.015,.28,.045,0,0,Math.PI*2); ctx.fill();
-    // tronco ligeramente inclinado
-    ctx.strokeStyle='#765039'; ctx.lineWidth=.095;
-    ctx.beginPath(); ctx.moveTo(0,0); ctx.bezierCurveTo(-.06,-.32,.06,-.66,.015,-1.02); ctx.stroke();
-    ctx.strokeStyle='#b17b4e'; ctx.lineWidth=.025;
-    ctx.beginPath(); ctx.moveTo(-.025,-.12,-.005,-.82); ctx.stroke();
-    // corona
-    const crownX=.015, crownY=-1.02;
-    const fronds=[[-1.02,-.88],[-.83,-1.04],[-.49,-1.12],[-.12,-1.17],[.34,-1.12],[.72,-.98],[1.0,-.78],[.88,-.48]];
-    fronds.forEach((v,i)=>{
-      const ex=v[0], ey=v[1];
-      ctx.strokeStyle=i%2?'#176443':'#1f8050'; ctx.lineWidth=.055;
-      ctx.beginPath(); ctx.moveTo(crownX,crownY); ctx.quadraticCurveTo(ex*.48,crownY-.22,ex,ey); ctx.stroke();
-      // foliolos a ambos lados de la nervadura
-      for(let j=1;j<=6;j++){
-        const t=j/7, bx=crownX+(ex-crownX)*t, by=crownY+(ey-crownY)*t;
-        const spread=(.12*(1-t)+.025);
-        ctx.strokeStyle=i%2?'#278b55':'#2a9a60'; ctx.lineWidth=.035;
-        ctx.beginPath(); ctx.moveTo(bx,by); ctx.quadraticCurveTo(bx-ex*.035-spread,by-.015,bx-ex*.07-spread,by-.075); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(bx,by); ctx.quadraticCurveTo(bx+ex*.035+spread,by+.012,bx+ex*.07+spread,by+.065); ctx.stroke();
-      }
-    });
-    ctx.fillStyle='#287a4e'; ctx.beginPath(); ctx.arc(crownX,crownY,.09,0,Math.PI*2); ctx.fill();
+    ctx.scale((flip?-1:1)*size/160, size/190);
+    ctx.drawImage(palmSprite,-80,-178,160,190);
     ctx.restore();
   }
 
@@ -177,7 +154,7 @@
       const p=roadPoint(car.z);
       const laneX=p.left+(p.right-p.left)*(car.lane/2);
       const scale=Math.pow(car.z,1.5);
-      const cw=W*.07*scale, ch=H*.12*scale;
+      const cw=W*.085*scale, ch=H*.14*scale;
       drawCar(laneX,p.y-ch*.25,cw,ch,car.color,false);
     }
   }
@@ -185,8 +162,16 @@
   function drawPlayer() {
     const p=roadPoint(1);
     const x=p.center+playerX*p.half*.78;
-    const w=W*.145, h=H*.285;
-    drawCar(x,H*.835,w,h,'#e52d45',true);
+    const w=W*.155, h=H*.30;
+    if (playerSprite.complete && playerSprite.naturalWidth) {
+      ctx.save();
+      ctx.fillStyle='#10152266';
+      ctx.beginPath(); ctx.ellipse(x,H*.89,w*.43,h*.10,0,0,Math.PI*2); ctx.fill();
+      ctx.drawImage(playerSprite,x-w/2,H*.835-h/2,w,h);
+      ctx.restore();
+    } else {
+      drawCar(x,H*.835,w,h,'#e52d45',true);
+    }
   }
 
   function draw() {
