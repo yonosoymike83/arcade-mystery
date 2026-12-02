@@ -154,7 +154,8 @@
       const p=roadPoint(car.z);
       const laneX=p.left+(p.right-p.left)*(car.lane/2);
       const scale=Math.pow(car.z,1.5);
-      const cw=W*.085*scale, ch=H*.14*scale;
+      const ch=Math.min(H*.14, W*.16)*scale;
+      const cw=ch*.82;
       drawCar(laneX,p.y-ch*.25,cw,ch,car.color,false);
     }
   }
@@ -162,7 +163,10 @@
   function drawPlayer() {
     const p=roadPoint(1);
     const x=p.center+playerX*p.half*.78;
-    const w=W*.155, h=H*.30;
+    // Responsive dimensions: sprite native ratio is 128:160 (0.8).
+    // Limit height on portrait screens so the car never becomes a tall, narrow shape.
+    const h=Math.min(H*.30, W*.36);
+    const w=h*.8;
     if (playerSprite.complete && playerSprite.naturalWidth) {
       ctx.save();
       ctx.fillStyle='#10152266';
