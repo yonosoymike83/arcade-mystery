@@ -57,65 +57,117 @@
   }
 
   function drawTree(x,y,size) {
-    ctx.fillStyle='#70432e'; ctx.fillRect(x-size*.08,y-size*.25,size*.16,size*.48);
-    ctx.fillStyle='#176348';
-    for(let i=0;i<5;i++){
-      ctx.beginPath(); ctx.ellipse(x+(i-2)*size*.12,y-size*.38+Math.abs(i-2)*size*.035,size*.22,size*.11,(i-2)*.12,0,Math.PI*2); ctx.fill();
-    }
-    ctx.fillStyle='#278354'; ctx.beginPath(); ctx.ellipse(x,y-size*.55,size*.35,size*.13,0,0,Math.PI*2); ctx.fill();
+    // Palma de silueta clásica: tronco curvado y hojas largas en abanico.
+    if (size < 2) return;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(size,size);
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    // sombra sobre el terreno
+    ctx.fillStyle='#1b493b55'; ctx.beginPath(); ctx.ellipse(.02,.015,.28,.045,0,0,Math.PI*2); ctx.fill();
+    // tronco ligeramente inclinado
+    ctx.strokeStyle='#765039'; ctx.lineWidth=.095;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.bezierCurveTo(-.06,-.32,.06,-.66,.015,-1.02); ctx.stroke();
+    ctx.strokeStyle='#b17b4e'; ctx.lineWidth=.025;
+    ctx.beginPath(); ctx.moveTo(-.025,-.12,-.005,-.82); ctx.stroke();
+    // corona
+    const crownX=.015, crownY=-1.02;
+    const fronds=[[-1.02,-.88],[-.83,-1.04],[-.49,-1.12],[-.12,-1.17],[.34,-1.12],[.72,-.98],[1.0,-.78],[.88,-.48]];
+    fronds.forEach((v,i)=>{
+      const ex=v[0], ey=v[1];
+      ctx.strokeStyle=i%2?'#176443':'#1f8050'; ctx.lineWidth=.055;
+      ctx.beginPath(); ctx.moveTo(crownX,crownY); ctx.quadraticCurveTo(ex*.48,crownY-.22,ex,ey); ctx.stroke();
+      // foliolos a ambos lados de la nervadura
+      for(let j=1;j<=6;j++){
+        const t=j/7, bx=crownX+(ex-crownX)*t, by=crownY+(ey-crownY)*t;
+        const spread=(.12*(1-t)+.025);
+        ctx.strokeStyle=i%2?'#278b55':'#2a9a60'; ctx.lineWidth=.035;
+        ctx.beginPath(); ctx.moveTo(bx,by); ctx.quadraticCurveTo(bx-ex*.035-spread,by-.015,bx-ex*.07-spread,by-.075); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx,by); ctx.quadraticCurveTo(bx+ex*.035+spread,by+.012,bx+ex*.07+spread,by+.065); ctx.stroke();
+      }
+    });
+    ctx.fillStyle='#287a4e'; ctx.beginPath(); ctx.arc(crownX,crownY,.09,0,Math.PI*2); ctx.fill();
+    ctx.restore();
   }
 
   function drawRoad() {
-    const stripe = Math.floor(roadPhase/3)%2;
+    // Terreny tropical uniforme: evitamos las bandas horizontales que parecían una playa rayada.
+    ctx.fillStyle='#6b9b52'; ctx.fillRect(0,H*.39,W,H*.61);
+    const horizon=H*.39;
     for(let i=0;i<roadSegments;i++){
       const d1=i/roadSegments, d2=(i+1)/roadSegments;
       const a=roadPoint(d1), b=roadPoint(d2);
-      const band=(Math.floor((roadPhase+i*1.6)/8)%2)===0;
-      ctx.fillStyle=band?'#f7f0d7':'#d9d3c3';
-      ctx.fillRect(0,a.y,W,b.y-a.y+1);
-      // roadside red/white curb
-      const curbA=a.half*.09, curbB=b.half*.09;
-      ctx.fillStyle=((Math.floor((roadPhase+i*2)/7)%2)===0)?'#f5f2e7':'#d64c55';
-      ctx.beginPath(); ctx.moveTo(a.left-curbA,a.y); ctx.lineTo(a.left,a.y); ctx.lineTo(b.left,b.y); ctx.lineTo(b.left-curbB,b.y); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(a.right,a.y); ctx.lineTo(a.right+curbA,a.y); ctx.lineTo(b.right+curbB,b.y); ctx.lineTo(b.right,b.y); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='#555b68';
+      const band=(Math.floor((roadPhase+i*1.6)/10)%2)===0;
+      // arcenes de arena junto a la carretera
+      ctx.fillStyle='#d9c49a';
+      ctx.beginPath(); ctx.moveTo(a.left-a.half*.20,a.y); ctx.lineTo(a.left,a.y); ctx.lineTo(b.left,b.y); ctx.lineTo(b.left-b.half*.20,b.y); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(a.right,a.y); ctx.lineTo(a.right+a.half*.20,a.y); ctx.lineTo(b.right+b.half*.20,b.y); ctx.lineTo(b.right,b.y); ctx.closePath(); ctx.fill();
+      // carretera con variación sutil de tono
+      ctx.fillStyle=band?'#555963':'#505560';
       ctx.beginPath(); ctx.moveTo(a.left,a.y); ctx.lineTo(a.right,a.y); ctx.lineTo(b.right,b.y); ctx.lineTo(b.left,b.y); ctx.closePath(); ctx.fill();
-      // road lane markers
-      if ((Math.floor((roadPhase+i*2.5)/9)%2)===0) {
-        ctx.fillStyle='#f7f0c8';
+      // bordillo rojo y blanco
+      const ca=Math.max(1,a.half*.055), cb=Math.max(1,b.half*.055);
+      ctx.fillStyle=(Math.floor((roadPhase+i*2)/7)%2===0)?'#f7f0dd':'#d94c55';
+      ctx.beginPath(); ctx.moveTo(a.left-ca,a.y); ctx.lineTo(a.left,a.y); ctx.lineTo(b.left,b.y); ctx.lineTo(b.left-cb,b.y); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(a.right,a.y); ctx.lineTo(a.right+ca,a.y); ctx.lineTo(b.right+cb,b.y); ctx.lineTo(b.right,b.y); ctx.closePath(); ctx.fill();
+      // líneas discontinuas
+      if(Math.floor((roadPhase+i*2.5)/10)%2===0){
+        ctx.fillStyle='#f6e8ae';
         for(let lane=1;lane<=2;lane++){
-          const xa=a.left+(a.right-a.left)*lane/3;
-          const xb=b.left+(b.right-b.left)*lane/3;
-          const wa=Math.max(1,a.half*.012), wb=Math.max(1,b.half*.012);
+          const xa=a.left+(a.right-a.left)*lane/3, xb=b.left+(b.right-b.left)*lane/3;
+          const wa=Math.max(.7,a.half*.009), wb=Math.max(.7,b.half*.009);
           ctx.beginPath(); ctx.moveTo(xa-wa,a.y); ctx.lineTo(xa+wa,a.y); ctx.lineTo(xb+wb,b.y); ctx.lineTo(xb-wb,b.y); ctx.closePath(); ctx.fill();
         }
       }
-      // roadside trees in distance, staggered
-      if(i%13===0 && d2>.12){
-        const scale=Math.pow(d2,1.3);
-        drawTree(a.left-W*.035*scale,a.y, W*.08*scale);
-        drawTree(a.right+W*.035*scale,a.y, W*.08*scale);
+      // palmeras distribuidas a los lados, creciendo con la perspectiva
+      if(i%17===0 && d2>.10){
+        const scale=Math.pow(d2,1.35);
+        const treeSize=W*.105*scale;
+        drawTree(a.left-W*.045*scale,a.y,treeSize);
+        drawTree(a.right+W*.045*scale,a.y,treeSize);
       }
     }
   }
 
   function drawCar(x,y,w,h,color,player=false) {
-    ctx.save(); ctx.translate(x,y);
-    // shadow
-    ctx.fillStyle='#10152288'; ctx.beginPath(); ctx.ellipse(0,h*.43,w*.58,h*.13,0,0,Math.PI*2); ctx.fill();
-    // wheels
-    ctx.fillStyle='#141820';
-    ctx.fillRect(-w*.48,-h*.05,w*.18,h*.42); ctx.fillRect(w*.30,-h*.05,w*.18,h*.42);
-    // body
+    ctx.save(); ctx.translate(x,y); ctx.scale(w,h);
+    ctx.lineJoin='round';
+    // sombra
+    ctx.fillStyle='#10152266'; ctx.beginPath(); ctx.ellipse(0,.39,.53,.105,0,0,Math.PI*2); ctx.fill();
+    // ruedas traseras
+    ctx.fillStyle='#15171d';
+    ctx.beginPath(); ctx.roundRect(-.49,-.02,.16,.39,.035); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(.33,-.02,.16,.39,.035); ctx.fill();
+    // carrocería: aletas y parte trasera ancha
     ctx.fillStyle=color;
-    ctx.beginPath(); ctx.moveTo(-w*.42,h*.34); ctx.lineTo(-w*.34,-h*.16); ctx.lineTo(-w*.2,-h*.48); ctx.lineTo(w*.2,-h*.48); ctx.lineTo(w*.34,-h*.16); ctx.lineTo(w*.42,h*.34); ctx.closePath(); ctx.fill();
-    // windshield
-    ctx.fillStyle=player?'#83d9e8':'#a9d8e5';
-    ctx.beginPath(); ctx.moveTo(-w*.25,-h*.17); ctx.lineTo(-w*.15,-h*.4); ctx.lineTo(w*.15,-h*.4); ctx.lineTo(w*.25,-h*.17); ctx.closePath(); ctx.fill();
-    // bonnet stripe / lights
-    ctx.fillStyle=player?'#f5d35e':'#f6e8ad'; ctx.fillRect(-w*.28,h*.12,w*.56,h*.06);
-    ctx.fillStyle='#fff4bf'; ctx.fillRect(-w*.32,h*.27,w*.15,h*.07); ctx.fillRect(w*.17,h*.27,w*.15,h*.07);
-    if(player){ ctx.fillStyle='#8c142d'; ctx.fillRect(-w*.08,-h*.02,w*.16,h*.28); }
+    ctx.beginPath(); ctx.moveTo(-.43,.34); ctx.lineTo(-.48,.13); ctx.lineTo(-.40,-.20); ctx.lineTo(-.31,-.42); ctx.lineTo(.31,-.42); ctx.lineTo(.40,-.20); ctx.lineTo(.48,.13); ctx.lineTo(.43,.34); ctx.closePath(); ctx.fill();
+    // contorno y reflejos laterales
+    ctx.strokeStyle='#8c172f'; ctx.lineWidth=.018; ctx.stroke();
+    ctx.fillStyle=player?'#ff6670':'#ffffff55';
+    ctx.beginPath(); ctx.moveTo(-.40,.08); ctx.lineTo(-.34,-.25); ctx.lineTo(-.29,-.37); ctx.lineTo(-.25,-.36); ctx.lineTo(-.30,.09); ctx.closePath(); ctx.fill();
+    // habitáculo abierto, asientos y pasajeros
+    ctx.fillStyle='#501d2a'; ctx.beginPath(); ctx.moveTo(-.30,-.18); ctx.lineTo(-.24,-.39); ctx.lineTo(.24,-.39); ctx.lineTo(.30,-.18); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#1a3347'; ctx.fillRect(-.22,-.30,.44,.17);
+    if(player){
+      // dos ocupantes, vistos desde atrás
+      ctx.fillStyle='#e8b88b'; ctx.beginPath(); ctx.arc(-.105,-.335,.072,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#74523c'; ctx.beginPath(); ctx.arc(-.105,-.365,.074,Math.PI,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#f0c84b'; ctx.beginPath(); ctx.arc(.105,-.335,.072,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#f6dc75'; ctx.beginPath(); ctx.arc(.105,-.365,.074,Math.PI,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#b62b42'; ctx.fillRect(-.24,-.18,.48,.12);
+    } else {
+      ctx.fillStyle='#91d7e5'; ctx.fillRect(-.19,-.29,.38,.12);
+    }
+    // tapa del maletero y detalles cromados
+    ctx.fillStyle=player?'#c92840':'#d9dce2'; ctx.fillRect(-.39,.02,.78,.12);
+    ctx.fillStyle='#f7d35f'; ctx.fillRect(-.31,.10,.62,.035);
+    // pilotos traseros
+    ctx.fillStyle='#ff4b3e'; ctx.fillRect(-.39,.19,.15,.105); ctx.fillRect(.24,.19,.15,.105);
+    ctx.fillStyle='#ffb45c'; ctx.fillRect(-.37,.205,.11,.025); ctx.fillRect(.26,.205,.11,.025);
+    // matrícula y parachoques
+    ctx.fillStyle='#e9e5d4'; ctx.fillRect(-.105,.22,.21,.075);
+    ctx.fillStyle='#303743'; ctx.fillRect(-.07,.245,.14,.012);
+    ctx.fillStyle='#aeb5bd'; ctx.fillRect(-.43,.33,.86,.035);
     ctx.restore();
   }
 
@@ -133,8 +185,8 @@
   function drawPlayer() {
     const p=roadPoint(1);
     const x=p.center+playerX*p.half*.78;
-    const w=W*.105, h=H*.22;
-    drawCar(x,H*.84,w,h,'#e52d45',true);
+    const w=W*.145, h=H*.285;
+    drawCar(x,H*.835,w,h,'#e52d45',true);
   }
 
   function draw() {
