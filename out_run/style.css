@@ -122,3 +122,24 @@ footer { flex-shrink:0; height:22px; text-align:center; color:#777777; font-size
   .pixel-car { margin: 4px; }
   .instructions { margin: 6px 0 10px; }
 }
+
+/* v6 — Canvas fills the complete arcade screen; prevents exposed blue frame background */
+#game-frame {
+  position: relative;
+  display: block;
+  background: #4b9b55;
+  isolation: isolate;
+}
+#game-frame > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+}
+#game-frame > .hud,
+#game-frame > .overlay {
+  position: absolute;
+}
