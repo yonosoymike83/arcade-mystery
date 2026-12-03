@@ -4,26 +4,62 @@
   --cyan: #35e7f2;
   --pink: #ff4d9d;
   --yellow: #ffe66d;
-  --dark: #080d18;
+  --dark: #111111;
+  --arcade-green: #39ff52;
 }
 * { box-sizing: border-box; }
 html, body {
-  margin: 0; width: 100%; min-height: 100%; background: #080d18; color: white;
-  font-family: 'Roboto Mono', monospace; overflow: hidden; touch-action: none;
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+  background: #111111;
+  color: #ffffff;
+  font-family: 'Roboto Mono', monospace;
+  overflow-x: hidden;
+  touch-action: pan-y;
 }
-body { display: grid; place-items: center; min-height: 100dvh; }
+body {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100dvh;
+  padding: clamp(12px, 2.5vw, 28px);
+}
 #game-shell {
-  width: min(100vw, 1100px); height: min(100dvh, 820px); min-height: 480px;
-  display: flex; flex-direction: column; padding: 12px 16px 10px;
-  background: linear-gradient(180deg, #121c35, #080d18);
+  width: min(100%, 1100px);
+  min-height: min(100dvh - 24px, 820px);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: transparent;
 }
-.topbar { height: 42px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
-.brand { font-family:'Press Start 2P', monospace; font-size: clamp(11px, 2vw, 17px); letter-spacing:-1px; color:#fff; text-shadow:3px 3px #e63c83; }
-.brand span { color:var(--cyan); }
-.top-label { color:#8da6c8; font-size:10px; letter-spacing:2px; }
+.topbar {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding: 0 2px 12px;
+}
+.brand {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(11px, 2vw, 17px);
+  letter-spacing: -1px;
+  color: #ffffff;
+  text-shadow: 2px 2px #e63c83;
+}
+.brand span { color: var(--cyan); }
+.top-label {
+  color: #aaaaaa;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
 #game-frame {
-  position:relative; flex:1; min-height:0; overflow:hidden; border:3px solid #53688f;
-  box-shadow:0 0 0 3px #111a2b, 0 0 28px #18b8d455; background:#66c8ed;
+  position:relative; flex:1; min-height:0; overflow:hidden;
+  border:4px solid var(--arcade-green);
+  border-radius:12px;
+  box-shadow:0 0 18px #39ff5233;
+  background:#66c8ed;
 }
 canvas { width:100%; height:100%; display:block; image-rendering: pixelated; }
 .hud { position:absolute; z-index:2; top:12px; left:14px; right:14px; display:flex; justify-content:space-between; pointer-events:none; text-shadow:2px 2px #17223b; }
@@ -46,10 +82,10 @@ button:active { transform:translate(3px,3px); box-shadow:1px 1px 0 #c54c75; }
 .controls-hint { color:#8da6c8; font-size:8px; margin:18px 0 0; }
 h2 { font-size:clamp(28px,6vw,42px); }
 #final-stats { color:var(--yellow); font-size:10px; margin:22px 0; line-height:1.8; }
-.touch-controls { height:76px; flex-shrink:0; display:flex; align-items:center; justify-content:space-between; gap:18px; padding:8px 4px 2px; }
-.touch-controls button { width:76px; height:58px; padding:0; font-size:20px; color:white; background:#1b3156; border:2px solid var(--cyan); box-shadow:4px 4px 0 #071020; touch-action:none; }
-.touch-caption { color:#6f88aa; font-size:9px; letter-spacing:3px; }
-footer { flex-shrink:0; height:18px; text-align:center; color:#58708f; font-size:8px; letter-spacing:2px; }
+.touch-controls { height:76px; flex-shrink:0; display:flex; align-items:center; justify-content:space-between; gap:18px; padding:12px 4px 2px; }
+.touch-controls button { width:76px; height:58px; padding:0; font-size:20px; color:#111; background:#f2f2f2; border:0; border-radius:9px; box-shadow:none; touch-action:none; }
+.touch-caption { color:#888888; font-size:9px; letter-spacing:3px; }
+footer { flex-shrink:0; height:22px; text-align:center; color:#777777; font-size:8px; letter-spacing:2px; }
 @media (min-width:700px) {
   .touch-controls { height:64px; }
   .touch-controls button { width:66px; height:48px; }
@@ -65,3 +101,24 @@ footer { flex-shrink:0; height:18px; text-align:center; color:#58708f; font-size
   .instructions { margin:6px 0 10px; }
 }
 \n/* v3: cleaner arcade presentation */\n#game-frame { image-rendering: pixelated; }\n
+/* v5 — Arcade Cache common exterior; the Mystery Road scene remains unchanged */
+@media (max-width: 700px) {
+  body { padding: 10px 8px 14px; }
+  #game-shell { width: 100%; min-height: calc(100dvh - 24px); }
+  .topbar { min-height: 42px; padding-bottom: 8px; }
+  .top-label { font-size: 8px; letter-spacing: 1px; }
+  #game-frame { border-width: 3px; border-radius: 10px; }
+  .touch-controls { height: 68px; padding-top: 10px; }
+  .touch-controls button { width: 64px; height: 52px; border-radius: 8px; }
+  footer { height: 18px; }
+}
+@media (max-height: 560px) {
+  #game-shell { min-height: 0; }
+  .topbar { min-height: 28px; }
+  .touch-controls { height: 55px; }
+  .touch-controls button { height: 42px; }
+  footer { height: 12px; font-size: 7px; }
+  .panel { padding: 12px; }
+  .pixel-car { margin: 4px; }
+  .instructions { margin: 6px 0 10px; }
+}
