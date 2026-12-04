@@ -1,4 +1,3 @@
-JavaScript
 
 (() => {
   const canvas = document.getElementById('game');
