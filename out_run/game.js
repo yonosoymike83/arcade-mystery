@@ -437,7 +437,7 @@
       const scale = Math.pow(car.z, 1.30);
 
       // Tamaño relativo al Ferrari
-      const w = playerSize.w * 0.90 * scale;
+      const w = playerSize.w * 1.05 * scale;
 
       const sprite = trafficSprites[car.spriteIndex];
 
