@@ -3,14 +3,35 @@
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
 
+  // =====================================
   // SPRITES
+  // =====================================
+
   const playerSprite = new Image();
   playerSprite.src = 'car-player.png';
 
   const palmSprite = new Image();
   palmSprite.src = 'palm.png';
 
+  const trafficFiles = [
+    'traffic-01-red-sports.png',
+    'traffic-02-yellow-coupe.png',
+    'traffic-03-blue-sports.png',
+    'traffic-04-white-supercar.png',
+    'traffic-05-green-compact.png',
+    'traffic-06-purple-muscle.png'
+  ];
+
+  const trafficSprites = trafficFiles.map(file => {
+    const img = new Image();
+    img.src = file;
+    return img;
+  });
+
+  // =====================================
   // INTERFAZ
+  // =====================================
+
   const speedEl = document.getElementById('speed');
   const distanceEl = document.getElementById('distance');
   const scoreEl = document.getElementById('score');
@@ -18,7 +39,10 @@
   const crashOverlay = document.getElementById('crash-overlay');
   const finalStats = document.getElementById('final-stats');
 
+  // =====================================
   // ESTADO DEL JUEGO
+  // =====================================
+
   let W = 800, H = 500;
   let running = false;
   let lastTime = 0;
@@ -98,13 +122,13 @@
   }
 
   // =====================================
-  // DIMENSIONES DEL FERRARI
+  // TAMAÑO DEL FERRARI
   // =====================================
 
   function getPlayerSize() {
     const p = roadPoint(1);
-
     const ratio = 1.425;
+
     const laneWidth = (p.half * 2) / 3;
 
     const w = Math.min(
@@ -201,7 +225,6 @@
     ) return;
 
     ctx.save();
-
     ctx.translate(x, y);
 
     ctx.scale(
@@ -211,10 +234,8 @@
 
     ctx.drawImage(
       palmSprite,
-      -80,
-      -178,
-      160,
-      190
+      -80, -178,
+      160, 190
     );
 
     ctx.restore();
@@ -342,42 +363,30 @@
   }
 
   // =====================================
-  // COCHES GENÉRICOS DEL TRÁFICO
+  // COCHE GENÉRICO DE EMERGENCIA
   // =====================================
 
-  function drawCar(x, y, w, h, color) {
+  function drawFallbackCar(x, y, w, h, color) {
     ctx.save();
 
     ctx.translate(x, y);
     ctx.scale(w, h);
-    ctx.lineJoin = 'round';
 
     // SOMBRA
     ctx.fillStyle = '#10152266';
-
     ctx.beginPath();
-    ctx.ellipse(
-      0, 0.39,
-      0.53, 0.105,
-      0, 0, Math.PI * 2
-    );
+    ctx.ellipse(0, 0.39, 0.53, 0.105, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // RUEDAS
     ctx.fillStyle = '#15171d';
-
-    ctx.beginPath();
-    ctx.roundRect(-0.49, -0.02, 0.16, 0.39, 0.035);
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.roundRect(0.33, -0.02, 0.16, 0.39, 0.035);
-    ctx.fill();
+    ctx.fillRect(-0.49, -0.02, 0.16, 0.39);
+    ctx.fillRect(0.33, -0.02, 0.16, 0.39);
 
     // CARROCERÍA
     ctx.fillStyle = color;
-
     ctx.beginPath();
+
     ctx.moveTo(-0.43, 0.34);
     ctx.lineTo(-0.48, 0.13);
     ctx.lineTo(-0.40, -0.20);
@@ -386,49 +395,20 @@
     ctx.lineTo(0.40, -0.20);
     ctx.lineTo(0.48, 0.13);
     ctx.lineTo(0.43, 0.34);
+
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = '#8c172f';
-    ctx.lineWidth = 0.018;
-    ctx.stroke();
-
-    // HABITÁCULO
-    ctx.fillStyle = '#501d2a';
-
-    ctx.beginPath();
-    ctx.moveTo(-0.30, -0.18);
-    ctx.lineTo(-0.24, -0.39);
-    ctx.lineTo(0.24, -0.39);
-    ctx.lineTo(0.30, -0.18);
-    ctx.closePath();
-    ctx.fill();
-
+    // PARABRISAS
     ctx.fillStyle = '#1a3347';
-    ctx.fillRect(-0.22, -0.30, 0.44, 0.17);
+    ctx.fillRect(-0.30, -0.35, 0.60, 0.17);
 
-    // MALETERO
-    ctx.fillStyle = '#c92840';
-    ctx.fillRect(-0.39, 0.02, 0.78, 0.12);
+    // FAROS
+    ctx.fillStyle = '#fff2b0';
+    ctx.fillRect(-0.39, 0.05, 0.15, 0.10);
+    ctx.fillRect(0.24, 0.05, 0.15, 0.10);
 
-    // PILOTOS
-    ctx.fillStyle = '#ff4b3e';
-
-    ctx.fillRect(-0.39, 0.19, 0.15, 0.105);
-    ctx.fillRect(0.24, 0.19, 0.15, 0.105);
-
-    ctx.fillStyle = '#ffb45c';
-
-    ctx.fillRect(-0.37, 0.205, 0.11, 0.025);
-    ctx.fillRect(0.26, 0.205, 0.11, 0.025);
-
-    // MATRÍCULA
-    ctx.fillStyle = '#e9e5d4';
-    ctx.fillRect(-0.105, 0.22, 0.21, 0.075);
-
-    ctx.fillStyle = '#303743';
-    ctx.fillRect(-0.07, 0.245, 0.14, 0.012);
-
+    // PARACHOQUES
     ctx.fillStyle = '#aeb5bd';
     ctx.fillRect(-0.43, 0.33, 0.86, 0.035);
 
@@ -436,10 +416,11 @@
   }
 
   // =====================================
-  // TRÁFICO CON PERSPECTIVA MEJORADA
+  // TRÁFICO CON SPRITES
   // =====================================
 
   function drawTraffic() {
+    // Dibujar primero los coches lejanos
     traffic.sort((a, b) => a.z - b.z);
 
     const playerSize = getPlayerSize();
@@ -447,28 +428,77 @@
     for (const car of traffic) {
       const p = roadPoint(car.z);
 
+      // Centro real de cada uno de los tres carriles
       const laneX =
-        p.left + (p.right - p.left) * (car.lane / 2);
+        p.left +
+        (p.right - p.left) * ((car.lane + 0.5) / 3);
 
-      // Crecimiento progresivo
+      // Escalado de perspectiva
       const scale = Math.pow(car.z, 1.30);
 
-      // Al acercarse igualan aproximadamente
-      // el tamaño del Ferrari
-      const ch = playerSize.h * scale;
-      const cw = ch * 1.15;
+      // Tamaño relativo al Ferrari
+      const w = playerSize.w * 0.90 * scale;
 
-      // Posición siguiendo la perspectiva
-      const carY = p.y - ch * 0.45;
+      const sprite = trafficSprites[car.spriteIndex];
 
-      drawCar(
+      let h;
+
+      if (sprite && sprite.naturalWidth) {
+        const ratio =
+          sprite.naturalWidth / sprite.naturalHeight;
+
+        h = w / ratio;
+      } else {
+        h = w * 0.72;
+      }
+
+      // La base del coche coincide con la carretera
+      const y = p.y;
+
+      ctx.save();
+
+      // Sombra
+      ctx.fillStyle = '#10152266';
+
+      ctx.beginPath();
+      ctx.ellipse(
         laneX,
-        carY,
-        cw,
-        ch,
-        car.color
+        y - h * 0.035,
+        w * 0.48,
+        h * 0.09,
+        0,
+        0,
+        Math.PI * 2
       );
+
+      ctx.fill();
+
+      if (sprite && sprite.complete && sprite.naturalWidth) {
+        // SPRITE DEL COCHE
+        ctx.imageSmoothingEnabled = false;
+
+        ctx.drawImage(
+          sprite,
+          laneX - w / 2,
+          y - h,
+          w,
+          h
+        );
+      } else {
+        // Mientras carga la imagen
+        drawFallbackCar(
+          laneX,
+          y - h / 2,
+          w,
+          h,
+          '#2878d0'
+        );
+      }
+
+      ctx.restore();
     }
+
+    ctx.imageSmoothingEnabled = true;
   }
 
   // =====================================
@@ -507,7 +537,7 @@
 
       ctx.fill();
 
-      // SPRITE FERRARI
+      // FERRARI
       ctx.drawImage(
         playerSprite,
         x - w / 2,
@@ -517,9 +547,8 @@
       );
 
       ctx.restore();
-
     } else {
-      drawCar(
+      drawFallbackCar(
         x,
         y,
         w,
@@ -556,20 +585,14 @@
   function spawnTraffic() {
     const lane = Math.floor(Math.random() * 3);
 
-    const colors = [
-      '#2878d0',
-      '#f0c33c',
-      '#42a66b',
-      '#b65bd0',
-      '#eeeeee'
-    ];
+    const spriteIndex = Math.floor(
+      Math.random() * trafficSprites.length
+    );
 
     traffic.push({
       z: 0.04,
       lane,
-      color: colors[
-        Math.floor(Math.random() * colors.length)
-      ],
+      spriteIndex,
       speed: 0.45 + Math.random() * 0.25
     });
   }
@@ -657,10 +680,18 @@
     for (const car of traffic) {
       car.z += travel * car.speed;
 
+      // Posición normalizada de los carriles
+      const trafficPosition =
+        (car.lane - 1) * (2 / 3);
+
+      const playerPosition =
+        playerX * 0.78;
+
+      // Colisión cuando el coche se aproxima
       if (
         car.z > 0.84 &&
         car.z < 1.02 &&
-        Math.abs((car.lane - 1) - playerX) < 0.28
+        Math.abs(trafficPosition - playerPosition) < 0.43
       ) {
         endGame();
         break;
@@ -671,7 +702,7 @@
       c => c.z < 1.08
     );
 
-    // ACTUALIZAR MARCADORES
+    // MARCADORES
     speedEl.textContent =
       String(Math.round(speed)).padStart(3, '0');
 
