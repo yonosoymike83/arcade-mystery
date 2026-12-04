@@ -1,4 +1,3 @@
-
 (() => {
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -256,8 +255,9 @@
       const a = roadPoint(d1);
       const b = roadPoint(d2);
 
+      // BANDAS DEL ASFALTO: SENTIDO DE AVANCE
       const band =
-        Math.floor((roadPhase + i * 1.6) / 10) % 2 === 0;
+        Math.floor((i * 1.6 - roadPhase) / 10) % 2 === 0;
 
       // ARCÉN IZQUIERDO
       ctx.fillStyle = '#d9c49a';
@@ -290,12 +290,12 @@
       ctx.closePath();
       ctx.fill();
 
-      // BORDILLOS
+      // BORDILLOS: SENTIDO DE AVANCE
       const ca = Math.max(1, a.half * 0.055);
       const cb = Math.max(1, b.half * 0.055);
 
       ctx.fillStyle =
-        Math.floor((roadPhase + i * 2) / 7) % 2 === 0
+        Math.floor((i * 2 - roadPhase) / 7) % 2 === 0
           ? '#f7f0dd'
           : '#d94c55';
 
@@ -315,9 +315,9 @@
       ctx.closePath();
       ctx.fill();
 
-      // LÍNEAS DE CARRIL
+      // LÍNEAS DE CARRIL: SENTIDO DE AVANCE
       if (
-        Math.floor((roadPhase + i * 2.5) / 10) % 2 === 0
+        Math.floor((i * 2.5 - roadPhase) / 10) % 2 === 0
       ) {
         ctx.fillStyle = '#f6e8ae';
 
