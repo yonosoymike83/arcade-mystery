@@ -3,35 +3,14 @@
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
 
-  // =====================================
   // SPRITES
-  // =====================================
-
   const playerSprite = new Image();
   playerSprite.src = 'car-player.png';
 
   const palmSprite = new Image();
   palmSprite.src = 'palm.png';
 
-  const trafficFiles = [
-    'traffic-01-red-sports.png',
-    'traffic-02-yellow-coupe.png',
-    'traffic-03-blue-sports.png',
-    'traffic-04-white-supercar.png',
-    'traffic-05-green-compact.png',
-    'traffic-06-purple-muscle.png'
-  ];
-
-  const trafficSprites = trafficFiles.map(file => {
-    const img = new Image();
-    img.src = file;
-    return img;
-  });
-
-  // =====================================
   // INTERFAZ
-  // =====================================
-
   const speedEl = document.getElementById('speed');
   const distanceEl = document.getElementById('distance');
   const scoreEl = document.getElementById('score');
@@ -39,10 +18,7 @@
   const crashOverlay = document.getElementById('crash-overlay');
   const finalStats = document.getElementById('final-stats');
 
-  // =====================================
   // ESTADO DEL JUEGO
-  // =====================================
-
   let W = 800, H = 500;
   let running = false;
   let lastTime = 0;
@@ -122,13 +98,13 @@
   }
 
   // =====================================
-  // TAMAÑO DEL FERRARI
+  // DIMENSIONES DEL FERRARI
   // =====================================
 
   function getPlayerSize() {
     const p = roadPoint(1);
-    const ratio = 1.425;
 
+    const ratio = 1.425;
     const laneWidth = (p.half * 2) / 3;
 
     const w = Math.min(
@@ -214,7 +190,7 @@
   }
 
   // =====================================
-  // PALMERAS ANIMADAS
+  // PALMERAS
   // =====================================
 
   function drawTree(x, y, size, flip = false) {
@@ -225,6 +201,7 @@
     ) return;
 
     ctx.save();
+
     ctx.translate(x, y);
 
     ctx.scale(
@@ -234,26 +211,22 @@
 
     ctx.drawImage(
       palmSprite,
-      -80, -178,
-      160, 190
+      -80,
+      -178,
+      160,
+      190
     );
 
     ctx.restore();
   }
 
   // =====================================
-  // CARRETERA ANIMADA
+  // CARRETERA
   // =====================================
 
   function drawRoad() {
     ctx.fillStyle = '#6b9b52';
     ctx.fillRect(0, H * 0.39, W, H * 0.61);
-
-    // Desplazamiento de las marcas hacia el jugador
-    const phase = roadPhase;
-
-    // Desplazamiento progresivo de palmeras
-    const treeScroll = (roadPhase * 0.25) % 17;
 
     for (let i = 0; i < roadSegments; i++) {
       const d1 = i / roadSegments;
@@ -262,9 +235,8 @@
       const a = roadPoint(d1);
       const b = roadPoint(d2);
 
-      // ASFALTO: bandas que avanzan hacia abajo
       const band =
-        Math.floor((i * 1.6 - phase) / 10) % 2 === 0;
+        Math.floor((roadPhase + i * 1.6) / 10) % 2 === 0;
 
       // ARCÉN IZQUIERDO
       ctx.fillStyle = '#d9c49a';
@@ -297,14 +269,14 @@
       ctx.closePath();
       ctx.fill();
 
-      // BORDILLOS ROJOS Y BLANCOS
+      // BORDILLOS
       const ca = Math.max(1, a.half * 0.055);
       const cb = Math.max(1, b.half * 0.055);
 
-      const curbBand =
-        Math.floor((i * 2 - phase) / 7) % 2 === 0;
-
-      ctx.fillStyle = curbBand ? '#f7f0dd' : '#d94c55';
+      ctx.fillStyle =
+        Math.floor((roadPhase + i * 2) / 7) % 2 === 0
+          ? '#f7f0dd'
+          : '#d94c55';
 
       ctx.beginPath();
       ctx.moveTo(a.left - ca, a.y);
@@ -322,11 +294,10 @@
       ctx.closePath();
       ctx.fill();
 
-      // LÍNEAS DISCONTINUAS
-      const lineBand =
-        Math.floor((i * 2.5 - phase) / 10) % 2 === 0;
-
-      if (lineBand) {
+      // LÍNEAS DE CARRIL
+      if (
+        Math.floor((roadPhase + i * 2.5) / 10) % 2 === 0
+      ) {
         ctx.fillStyle = '#f6e8ae';
 
         for (let lane = 1; lane <= 2; lane++) {
@@ -349,18 +320,8 @@
         }
       }
 
-      // PALMERAS: se desplazan hacia el primer plano
-      const treeBoundary =
-        Math.floor((i - treeScroll) / 17);
-
-      const previousBoundary =
-        Math.floor((i - 1 - treeScroll) / 17);
-
-      if (
-        i > 0 &&
-        treeBoundary !== previousBoundary &&
-        d2 > 0.10
-      ) {
+      // PALMERAS
+      if (i % 17 === 0 && d2 > 0.10) {
         const scale = Math.pow(d2, 1.35);
         const treeSize = W * 0.105 * scale;
 
@@ -381,14 +342,15 @@
   }
 
   // =====================================
-  // COCHE GENÉRICO DE EMERGENCIA
+  // COCHES GENÉRICOS DEL TRÁFICO
   // =====================================
 
-  function drawFallbackCar(x, y, w, h, color) {
+  function drawCar(x, y, w, h, color) {
     ctx.save();
 
     ctx.translate(x, y);
     ctx.scale(w, h);
+    ctx.lineJoin = 'round';
 
     // SOMBRA
     ctx.fillStyle = '#10152266';
@@ -403,8 +365,14 @@
 
     // RUEDAS
     ctx.fillStyle = '#15171d';
-    ctx.fillRect(-0.49, -0.02, 0.16, 0.39);
-    ctx.fillRect(0.33, -0.02, 0.16, 0.39);
+
+    ctx.beginPath();
+    ctx.roundRect(-0.49, -0.02, 0.16, 0.39, 0.035);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.roundRect(0.33, -0.02, 0.16, 0.39, 0.035);
+    ctx.fill();
 
     // CARROCERÍA
     ctx.fillStyle = color;
@@ -421,16 +389,46 @@
     ctx.closePath();
     ctx.fill();
 
-    // PARABRISAS
+    ctx.strokeStyle = '#8c172f';
+    ctx.lineWidth = 0.018;
+    ctx.stroke();
+
+    // HABITÁCULO
+    ctx.fillStyle = '#501d2a';
+
+    ctx.beginPath();
+    ctx.moveTo(-0.30, -0.18);
+    ctx.lineTo(-0.24, -0.39);
+    ctx.lineTo(0.24, -0.39);
+    ctx.lineTo(0.30, -0.18);
+    ctx.closePath();
+    ctx.fill();
+
     ctx.fillStyle = '#1a3347';
-    ctx.fillRect(-0.30, -0.35, 0.60, 0.17);
+    ctx.fillRect(-0.22, -0.30, 0.44, 0.17);
 
-    // FAROS
-    ctx.fillStyle = '#fff2b0';
-    ctx.fillRect(-0.39, 0.05, 0.15, 0.10);
-    ctx.fillRect(0.24, 0.05, 0.15, 0.10);
+    // MALETERO
+    ctx.fillStyle = '#c92840';
+    ctx.fillRect(-0.39, 0.02, 0.78, 0.12);
 
-    // PARACHOQUES
+    // PILOTOS
+    ctx.fillStyle = '#ff4b3e';
+
+    ctx.fillRect(-0.39, 0.19, 0.15, 0.105);
+    ctx.fillRect(0.24, 0.19, 0.15, 0.105);
+
+    ctx.fillStyle = '#ffb45c';
+
+    ctx.fillRect(-0.37, 0.205, 0.11, 0.025);
+    ctx.fillRect(0.26, 0.205, 0.11, 0.025);
+
+    // MATRÍCULA
+    ctx.fillStyle = '#e9e5d4';
+    ctx.fillRect(-0.105, 0.22, 0.21, 0.075);
+
+    ctx.fillStyle = '#303743';
+    ctx.fillRect(-0.07, 0.245, 0.14, 0.012);
+
     ctx.fillStyle = '#aeb5bd';
     ctx.fillRect(-0.43, 0.33, 0.86, 0.035);
 
@@ -438,7 +436,7 @@
   }
 
   // =====================================
-  // TRÁFICO CON SPRITES
+  // TRÁFICO CON PERSPECTIVA MEJORADA
   // =====================================
 
   function drawTraffic() {
@@ -450,76 +448,27 @@
       const p = roadPoint(car.z);
 
       const laneX =
-        p.left +
-        (p.right - p.left) * ((car.lane + 0.5) / 3);
+        p.left + (p.right - p.left) * (car.lane / 2);
 
-      // CRECIMIENTO PROGRESIVO
+      // Crecimiento progresivo
       const scale = Math.pow(car.z, 1.30);
 
-      // MISMA ANCHURA QUE EL FERRARI AL ACERCARSE
-      const w = playerSize.w * 1.00 * scale;
+      // Al acercarse igualan aproximadamente
+      // el tamaño del Ferrari
+      const ch = playerSize.h * scale;
+      const cw = ch * 1.15;
 
-      const sprite = trafficSprites[car.spriteIndex];
+      // Posición siguiendo la perspectiva
+      const carY = p.y - ch * 0.45;
 
-      let h;
-
-      if (sprite && sprite.naturalWidth) {
-        const ratio =
-          sprite.naturalWidth / sprite.naturalHeight;
-
-        h = w / ratio;
-      } else {
-        h = w * 0.72;
-      }
-
-      const y = p.y;
-
-      ctx.save();
-
-      // SOMBRA
-      ctx.fillStyle = '#10152266';
-
-      ctx.beginPath();
-      ctx.ellipse(
+      drawCar(
         laneX,
-        y - h * 0.035,
-        w * 0.48,
-        h * 0.09,
-        0,
-        0,
-        Math.PI * 2
+        carY,
+        cw,
+        ch,
+        car.color
       );
-
-      ctx.fill();
-
-      if (
-        sprite &&
-        sprite.complete &&
-        sprite.naturalWidth
-      ) {
-        ctx.imageSmoothingEnabled = false;
-
-        ctx.drawImage(
-          sprite,
-          laneX - w / 2,
-          y - h,
-          w,
-          h
-        );
-      } else {
-        drawFallbackCar(
-          laneX,
-          y - h / 2,
-          w,
-          h,
-          '#2878d0'
-        );
-      }
-
-      ctx.restore();
     }
-
-    ctx.imageSmoothingEnabled = true;
   }
 
   // =====================================
@@ -558,7 +507,7 @@
 
       ctx.fill();
 
-      // FERRARI
+      // SPRITE FERRARI
       ctx.drawImage(
         playerSprite,
         x - w / 2,
@@ -568,8 +517,9 @@
       );
 
       ctx.restore();
+
     } else {
-      drawFallbackCar(
+      drawCar(
         x,
         y,
         w,
@@ -606,14 +556,20 @@
   function spawnTraffic() {
     const lane = Math.floor(Math.random() * 3);
 
-    const spriteIndex = Math.floor(
-      Math.random() * trafficSprites.length
-    );
+    const colors = [
+      '#2878d0',
+      '#f0c33c',
+      '#42a66b',
+      '#b65bd0',
+      '#eeeeee'
+    ];
 
     traffic.push({
       z: 0.04,
       lane,
-      spriteIndex,
+      color: colors[
+        Math.floor(Math.random() * colors.length)
+      ],
       speed: 0.45 + Math.random() * 0.25
     });
   }
@@ -674,12 +630,10 @@
       0.0008 * dt
     );
 
-    // VELOCIDAD Y DISTANCIA
+    // DISTANCIA Y VELOCIDAD
     const travel =
       speed / 230 * 0.012 * step;
 
-    // DESPLAZAMIENTO DE CARRETERA
-    // Se incrementa para que el patrón avance hacia el jugador.
     roadPhase += travel * 100;
 
     distance +=
@@ -703,16 +657,10 @@
     for (const car of traffic) {
       car.z += travel * car.speed;
 
-      const trafficPosition =
-        (car.lane - 1) * (2 / 3);
-
-      const playerPosition =
-        playerX * 0.78;
-
       if (
         car.z > 0.84 &&
         car.z < 1.02 &&
-        Math.abs(trafficPosition - playerPosition) < 0.43
+        Math.abs((car.lane - 1) - playerX) < 0.28
       ) {
         endGame();
         break;
@@ -723,7 +671,7 @@
       c => c.z < 1.08
     );
 
-    // MARCADORES
+    // ACTUALIZAR MARCADORES
     speedEl.textContent =
       String(Math.round(speed)).padStart(3, '0');
 
@@ -793,6 +741,16 @@
 
     crashOverlay.classList.remove('hidden');
   }
+
+  // =====================================
+  // BOTONES DE INTERFAZ
+  // =====================================
+
+  document.getElementById('start-button')
+    .addEventListener('click', startGame);
+
+  document.getElementById('restart-button')
+    .addEventListener('click', startGame);
 
   // =====================================
   // TECLADO
