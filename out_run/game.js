@@ -214,7 +214,7 @@
   }
 
   // =====================================
-  // PALMERAS ANIMADAS
+  // PALMERAS
   // =====================================
 
   function drawTree(x, y, size, flip = false) {
@@ -242,18 +242,12 @@
   }
 
   // =====================================
-  // CARRETERA ANIMADA
+  // CARRETERA
   // =====================================
 
   function drawRoad() {
     ctx.fillStyle = '#6b9b52';
     ctx.fillRect(0, H * 0.39, W, H * 0.61);
-
-    // Desplazamiento de las marcas hacia el jugador
-    const phase = roadPhase;
-
-    // Desplazamiento progresivo de palmeras
-    const treeScroll = (roadPhase * 0.25) % 17;
 
     for (let i = 0; i < roadSegments; i++) {
       const d1 = i / roadSegments;
@@ -262,9 +256,8 @@
       const a = roadPoint(d1);
       const b = roadPoint(d2);
 
-      // ASFALTO: bandas que avanzan hacia abajo
       const band =
-        Math.floor((i * 1.6 - phase) / 10) % 2 === 0;
+        Math.floor((roadPhase + i * 1.6) / 10) % 2 === 0;
 
       // ARCÉN IZQUIERDO
       ctx.fillStyle = '#d9c49a';
@@ -297,14 +290,14 @@
       ctx.closePath();
       ctx.fill();
 
-      // BORDILLOS ROJOS Y BLANCOS
+      // BORDILLOS
       const ca = Math.max(1, a.half * 0.055);
       const cb = Math.max(1, b.half * 0.055);
 
-      const curbBand =
-        Math.floor((i * 2 - phase) / 7) % 2 === 0;
-
-      ctx.fillStyle = curbBand ? '#f7f0dd' : '#d94c55';
+      ctx.fillStyle =
+        Math.floor((roadPhase + i * 2) / 7) % 2 === 0
+          ? '#f7f0dd'
+          : '#d94c55';
 
       ctx.beginPath();
       ctx.moveTo(a.left - ca, a.y);
@@ -322,11 +315,10 @@
       ctx.closePath();
       ctx.fill();
 
-      // LÍNEAS DISCONTINUAS
-      const lineBand =
-        Math.floor((i * 2.5 - phase) / 10) % 2 === 0;
-
-      if (lineBand) {
+      // LÍNEAS DE CARRIL
+      if (
+        Math.floor((roadPhase + i * 2.5) / 10) % 2 === 0
+      ) {
         ctx.fillStyle = '#f6e8ae';
 
         for (let lane = 1; lane <= 2; lane++) {
@@ -349,18 +341,8 @@
         }
       }
 
-      // PALMERAS: se desplazan hacia el primer plano
-      const treeBoundary =
-        Math.floor((i - treeScroll) / 17);
-
-      const previousBoundary =
-        Math.floor((i - 1 - treeScroll) / 17);
-
-      if (
-        i > 0 &&
-        treeBoundary !== previousBoundary &&
-        d2 > 0.10
-      ) {
+      // PALMERAS
+      if (i % 17 === 0 && d2 > 0.10) {
         const scale = Math.pow(d2, 1.35);
         const treeSize = W * 0.105 * scale;
 
@@ -392,13 +374,8 @@
 
     // SOMBRA
     ctx.fillStyle = '#10152266';
-
     ctx.beginPath();
-    ctx.ellipse(
-      0, 0.39,
-      0.53, 0.105,
-      0, 0, Math.PI * 2
-    );
+    ctx.ellipse(0, 0.39, 0.53, 0.105, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // RUEDAS
@@ -408,8 +385,8 @@
 
     // CARROCERÍA
     ctx.fillStyle = color;
-
     ctx.beginPath();
+
     ctx.moveTo(-0.43, 0.34);
     ctx.lineTo(-0.48, 0.13);
     ctx.lineTo(-0.40, -0.20);
@@ -418,6 +395,7 @@
     ctx.lineTo(0.40, -0.20);
     ctx.lineTo(0.48, 0.13);
     ctx.lineTo(0.43, 0.34);
+
     ctx.closePath();
     ctx.fill();
 
@@ -442,6 +420,7 @@
   // =====================================
 
   function drawTraffic() {
+    // Dibujar primero los coches lejanos
     traffic.sort((a, b) => a.z - b.z);
 
     const playerSize = getPlayerSize();
@@ -449,15 +428,16 @@
     for (const car of traffic) {
       const p = roadPoint(car.z);
 
+      // Centro real de cada uno de los tres carriles
       const laneX =
         p.left +
         (p.right - p.left) * ((car.lane + 0.5) / 3);
 
-      // CRECIMIENTO PROGRESIVO
+      // Escalado de perspectiva
       const scale = Math.pow(car.z, 1.30);
 
-      // MISMA ANCHURA QUE EL FERRARI AL ACERCARSE
-      const w = playerSize.w * 1.00 * scale;
+      // Tamaño relativo al Ferrari
+      const w = playerSize.w * 0.90 * scale;
 
       const sprite = trafficSprites[car.spriteIndex];
 
@@ -472,11 +452,12 @@
         h = w * 0.72;
       }
 
+      // La base del coche coincide con la carretera
       const y = p.y;
 
       ctx.save();
 
-      // SOMBRA
+      // Sombra
       ctx.fillStyle = '#10152266';
 
       ctx.beginPath();
@@ -492,11 +473,8 @@
 
       ctx.fill();
 
-      if (
-        sprite &&
-        sprite.complete &&
-        sprite.naturalWidth
-      ) {
+      if (sprite && sprite.complete && sprite.naturalWidth) {
+        // SPRITE DEL COCHE
         ctx.imageSmoothingEnabled = false;
 
         ctx.drawImage(
@@ -507,6 +485,7 @@
           h
         );
       } else {
+        // Mientras carga la imagen
         drawFallbackCar(
           laneX,
           y - h / 2,
@@ -674,12 +653,10 @@
       0.0008 * dt
     );
 
-    // VELOCIDAD Y DISTANCIA
+    // DISTANCIA Y VELOCIDAD
     const travel =
       speed / 230 * 0.012 * step;
 
-    // DESPLAZAMIENTO DE CARRETERA
-    // Se incrementa para que el patrón avance hacia el jugador.
     roadPhase += travel * 100;
 
     distance +=
@@ -703,12 +680,14 @@
     for (const car of traffic) {
       car.z += travel * car.speed;
 
+      // Posición normalizada de los carriles
       const trafficPosition =
         (car.lane - 1) * (2 / 3);
 
       const playerPosition =
         playerX * 0.78;
 
+      // Colisión cuando el coche se aproxima
       if (
         car.z > 0.84 &&
         car.z < 1.02 &&
@@ -793,6 +772,16 @@
 
     crashOverlay.classList.remove('hidden');
   }
+
+  // =====================================
+  // BOTONES DE INTERFAZ
+  // =====================================
+
+  document.getElementById('start-button')
+    .addEventListener('click', startGame);
+
+  document.getElementById('restart-button')
+    .addEventListener('click', startGame);
 
   // =====================================
   // TECLADO
