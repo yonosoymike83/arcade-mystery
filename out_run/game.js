@@ -1,14 +1,17 @@
+JavaScript
 
 (() => {
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
 
+  // SPRITES
   const playerSprite = new Image();
   playerSprite.src = 'car-player.png';
 
   const palmSprite = new Image();
   palmSprite.src = 'palm.png';
 
+  // INTERFAZ
   const speedEl = document.getElementById('speed');
   const distanceEl = document.getElementById('distance');
   const scoreEl = document.getElementById('score');
@@ -16,17 +19,38 @@
   const crashOverlay = document.getElementById('crash-overlay');
   const finalStats = document.getElementById('final-stats');
 
-  let W = 800, H = 500, running = false, lastTime = 0;
-  let playerX = 0, speed = 0, distance = 0, score = 0, roadPhase = 0;
-  let curve = 0, curveTarget = 0, curveTimer = 0;
-  let spawnTimer = 0, traffic = [];
+  // ESTADO DEL JUEGO
+  let W = 800, H = 500;
+  let running = false;
+  let lastTime = 0;
 
-  let keys = { left: false, right: false };
-  let roadSegments = 110;
+  let playerX = 0;
+  let speed = 0;
+  let distance = 0;
+  let score = 0;
+  let roadPhase = 0;
 
+  let curve = 0;
+  let curveTarget = 0;
+  let curveTimer = 0;
+
+  let spawnTimer = 0;
+  let traffic = [];
+
+  let keys = {
+    left: false,
+    right: false
+  };
+
+  const roadSegments = 110;
   const MAX_SPEED = 230;
+
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
+
+  // =====================================
+  // ADAPTACIÓN DE PANTALLA
+  // =====================================
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -44,11 +68,25 @@
   window.addEventListener('resize', resize);
   resize();
 
+  // =====================================
+  // PERSPECTIVA DE CARRETERA
+  // =====================================
+
   function roadPoint(depth) {
     const horizon = H * 0.39;
-    const y = horizon + Math.pow(depth, 1.65) * (H - horizon);
-    const half = lerp(W * 0.035, W * 0.48, Math.pow(depth, 0.85));
-    const bend = curve * Math.pow(depth, 1.8) * W * 0.23;
+
+    const y = horizon +
+      Math.pow(depth, 1.65) * (H - horizon);
+
+    const half = lerp(
+      W * 0.035,
+      W * 0.48,
+      Math.pow(depth, 0.85)
+    );
+
+    const bend =
+      curve * Math.pow(depth, 1.8) * W * 0.23;
+
     const center = W * 0.5 + bend;
 
     return {
@@ -60,10 +98,38 @@
     };
   }
 
+  // =====================================
+  // DIMENSIONES DEL FERRARI
+  // =====================================
+
+  function getPlayerSize() {
+    const p = roadPoint(1);
+
+    const ratio = 1.425;
+    const laneWidth = (p.half * 2) / 3;
+
+    const w = Math.min(
+      laneWidth * 0.68,
+      W * 0.24,
+      H * 0.22 * ratio
+    );
+
+    const h = w / ratio;
+
+    return { w, h };
+  }
+
+  // =====================================
+  // FONDO
+  // =====================================
+
   function drawBackground() {
     const horizon = H * 0.39;
 
-    const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+    const sky = ctx.createLinearGradient(
+      0, 0, 0, horizon
+    );
+
     sky.addColorStop(0, '#3b5da5');
     sky.addColorStop(0.58, '#e88b9b');
     sky.addColorStop(1, '#ffd18a');
@@ -71,21 +137,30 @@
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, horizon);
 
-    // Sol
+    // SOL
     ctx.fillStyle = '#ffe9a1';
+
     ctx.beginPath();
-    ctx.arc(W * 0.77, H * 0.22, H * 0.075, 0, Math.PI * 2);
+    ctx.arc(
+      W * 0.77,
+      H * 0.22,
+      H * 0.075,
+      0,
+      Math.PI * 2
+    );
     ctx.fill();
 
-    // Montañas lejanas
+    // MONTAÑAS
     ctx.fillStyle = '#596c91';
+
     ctx.beginPath();
     ctx.moveTo(0, horizon);
 
     for (let x = 0; x <= W; x += W / 12) {
       ctx.lineTo(
         x,
-        horizon - (Math.sin(x * 0.013) * H * 0.045 + H * 0.025)
+        horizon -
+          (Math.sin(x * 0.013) * H * 0.045 + H * 0.025)
       );
     }
 
@@ -94,13 +169,15 @@
     ctx.fill();
 
     ctx.fillStyle = '#354e76';
+
     ctx.beginPath();
     ctx.moveTo(0, horizon);
 
     for (let x = 0; x <= W; x += W / 16) {
       ctx.lineTo(
         x,
-        horizon - (Math.cos(x * 0.018) * H * 0.035 + H * 0.012)
+        horizon -
+          (Math.cos(x * 0.018) * H * 0.035 + H * 0.012)
       );
     }
 
@@ -108,19 +185,45 @@
     ctx.closePath();
     ctx.fill();
 
+    // TERRENO
     ctx.fillStyle = '#4b9b55';
     ctx.fillRect(0, horizon, W, H - horizon);
   }
 
+  // =====================================
+  // PALMERAS
+  // =====================================
+
   function drawTree(x, y, size, flip = false) {
-    if (size < 3 || !palmSprite.complete || !palmSprite.naturalWidth) return;
+    if (
+      size < 3 ||
+      !palmSprite.complete ||
+      !palmSprite.naturalWidth
+    ) return;
 
     ctx.save();
+
     ctx.translate(x, y);
-    ctx.scale((flip ? -1 : 1) * size / 160, size / 190);
-    ctx.drawImage(palmSprite, -80, -178, 160, 190);
+
+    ctx.scale(
+      (flip ? -1 : 1) * size / 160,
+      size / 190
+    );
+
+    ctx.drawImage(
+      palmSprite,
+      -80,
+      -178,
+      160,
+      190
+    );
+
     ctx.restore();
   }
+
+  // =====================================
+  // CARRETERA
+  // =====================================
 
   function drawRoad() {
     ctx.fillStyle = '#6b9b52';
@@ -133,9 +236,10 @@
       const a = roadPoint(d1);
       const b = roadPoint(d2);
 
-      const band = (Math.floor((roadPhase + i * 1.6) / 10) % 2) === 0;
+      const band =
+        Math.floor((roadPhase + i * 1.6) / 10) % 2 === 0;
 
-      // Arcenes
+      // ARCÉN IZQUIERDO
       ctx.fillStyle = '#d9c49a';
 
       ctx.beginPath();
@@ -146,6 +250,7 @@
       ctx.closePath();
       ctx.fill();
 
+      // ARCÉN DERECHO
       ctx.beginPath();
       ctx.moveTo(a.right, a.y);
       ctx.lineTo(a.right + a.half * 0.20, a.y);
@@ -154,7 +259,7 @@
       ctx.closePath();
       ctx.fill();
 
-      // Asfalto
+      // ASFALTO
       ctx.fillStyle = band ? '#555963' : '#505560';
 
       ctx.beginPath();
@@ -165,12 +270,12 @@
       ctx.closePath();
       ctx.fill();
 
-      // Bordillos
+      // BORDILLOS
       const ca = Math.max(1, a.half * 0.055);
       const cb = Math.max(1, b.half * 0.055);
 
       ctx.fillStyle =
-        (Math.floor((roadPhase + i * 2) / 7) % 2 === 0)
+        Math.floor((roadPhase + i * 2) / 7) % 2 === 0
           ? '#f7f0dd'
           : '#d94c55';
 
@@ -190,13 +295,18 @@
       ctx.closePath();
       ctx.fill();
 
-      // Líneas discontinuas
-      if (Math.floor((roadPhase + i * 2.5) / 10) % 2 === 0) {
+      // LÍNEAS DE CARRIL
+      if (
+        Math.floor((roadPhase + i * 2.5) / 10) % 2 === 0
+      ) {
         ctx.fillStyle = '#f6e8ae';
 
         for (let lane = 1; lane <= 2; lane++) {
-          const xa = a.left + (a.right - a.left) * lane / 3;
-          const xb = b.left + (b.right - b.left) * lane / 3;
+          const xa =
+            a.left + (a.right - a.left) * lane / 3;
+
+          const xb =
+            b.left + (b.right - b.left) * lane / 3;
 
           const wa = Math.max(0.7, a.half * 0.009);
           const wb = Math.max(0.7, b.half * 0.009);
@@ -211,31 +321,50 @@
         }
       }
 
-      // Palmeras
+      // PALMERAS
       if (i % 17 === 0 && d2 > 0.10) {
         const scale = Math.pow(d2, 1.35);
         const treeSize = W * 0.105 * scale;
 
-        drawTree(a.left - W * 0.045 * scale, a.y, treeSize);
-        drawTree(a.right + W * 0.045 * scale, a.y, treeSize);
+        drawTree(
+          a.left - W * 0.045 * scale,
+          a.y,
+          treeSize
+        );
+
+        drawTree(
+          a.right + W * 0.045 * scale,
+          a.y,
+          treeSize,
+          true
+        );
       }
     }
   }
 
-  // Coches del tráfico
-  function drawCar(x, y, w, h, color, player = false) {
+  // =====================================
+  // COCHES GENÉRICOS DEL TRÁFICO
+  // =====================================
+
+  function drawCar(x, y, w, h, color) {
     ctx.save();
+
     ctx.translate(x, y);
     ctx.scale(w, h);
     ctx.lineJoin = 'round';
 
-    // Sombra
+    // SOMBRA
     ctx.fillStyle = '#10152266';
+
     ctx.beginPath();
-    ctx.ellipse(0, 0.39, 0.53, 0.105, 0, 0, Math.PI * 2);
+    ctx.ellipse(
+      0, 0.39,
+      0.53, 0.105,
+      0, 0, Math.PI * 2
+    );
     ctx.fill();
 
-    // Ruedas
+    // RUEDAS
     ctx.fillStyle = '#15171d';
 
     ctx.beginPath();
@@ -246,10 +375,10 @@
     ctx.roundRect(0.33, -0.02, 0.16, 0.39, 0.035);
     ctx.fill();
 
-    // Carrocería
+    // CARROCERÍA
     ctx.fillStyle = color;
-    ctx.beginPath();
 
+    ctx.beginPath();
     ctx.moveTo(-0.43, 0.34);
     ctx.lineTo(-0.48, 0.13);
     ctx.lineTo(-0.40, -0.20);
@@ -258,7 +387,6 @@
     ctx.lineTo(0.40, -0.20);
     ctx.lineTo(0.48, 0.13);
     ctx.lineTo(0.43, 0.34);
-
     ctx.closePath();
     ctx.fill();
 
@@ -266,8 +394,9 @@
     ctx.lineWidth = 0.018;
     ctx.stroke();
 
-    // Habitáculo
+    // HABITÁCULO
     ctx.fillStyle = '#501d2a';
+
     ctx.beginPath();
     ctx.moveTo(-0.30, -0.18);
     ctx.lineTo(-0.24, -0.39);
@@ -279,49 +408,22 @@
     ctx.fillStyle = '#1a3347';
     ctx.fillRect(-0.22, -0.30, 0.44, 0.17);
 
-    if (player) {
-      // Ocupantes del coche genérico
-      ctx.fillStyle = '#e8b88b';
-      ctx.beginPath();
-      ctx.arc(-0.105, -0.335, 0.072, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#74523c';
-      ctx.beginPath();
-      ctx.arc(-0.105, -0.365, 0.074, Math.PI, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#f0c84b';
-      ctx.beginPath();
-      ctx.arc(0.105, -0.335, 0.072, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#f6dc75';
-      ctx.beginPath();
-      ctx.arc(0.105, -0.365, 0.074, Math.PI, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#b62b42';
-      ctx.fillRect(-0.24, -0.18, 0.48, 0.12);
-    } else {
-      ctx.fillStyle = '#91d7e5';
-      ctx.fillRect(-0.19, -0.29, 0.38, 0.12);
-    }
-
-    // Maletero
-    ctx.fillStyle = player ? '#c92840' : '#d9dce2';
+    // MALETERO
+    ctx.fillStyle = '#c92840';
     ctx.fillRect(-0.39, 0.02, 0.78, 0.12);
 
-    // Pilotos
+    // PILOTOS
     ctx.fillStyle = '#ff4b3e';
+
     ctx.fillRect(-0.39, 0.19, 0.15, 0.105);
     ctx.fillRect(0.24, 0.19, 0.15, 0.105);
 
     ctx.fillStyle = '#ffb45c';
+
     ctx.fillRect(-0.37, 0.205, 0.11, 0.025);
     ctx.fillRect(0.26, 0.205, 0.11, 0.025);
 
-    // Matrícula
+    // MATRÍCULA
     ctx.fillStyle = '#e9e5d4';
     ctx.fillRect(-0.105, 0.22, 0.21, 0.075);
 
@@ -334,39 +436,63 @@
     ctx.restore();
   }
 
+  // =====================================
+  // TRÁFICO CON PERSPECTIVA MEJORADA
+  // =====================================
+
   function drawTraffic() {
     traffic.sort((a, b) => a.z - b.z);
 
+    const playerSize = getPlayerSize();
+
     for (const car of traffic) {
       const p = roadPoint(car.z);
-      const laneX = p.left + (p.right - p.left) * (car.lane / 2);
 
-      const scale = Math.pow(car.z, 1.5);
-      const ch = Math.min(H * 0.14, W * 0.16) * scale;
-      const cw = ch * 0.82;
+      const laneX =
+        p.left + (p.right - p.left) * (car.lane / 2);
 
-      drawCar(laneX, p.y - ch * 0.25, cw, ch, car.color, false);
+      // Crecimiento progresivo
+      const scale = Math.pow(car.z, 1.30);
+
+      // Al acercarse igualan aproximadamente
+      // el tamaño del Ferrari
+      const ch = playerSize.h * scale;
+      const cw = ch * 1.15;
+
+      // Posición siguiendo la perspectiva
+      const carY = p.y - ch * 0.45;
+
+      drawCar(
+        laneX,
+        carY,
+        cw,
+        ch,
+        car.color
+      );
     }
   }
 
-  // NUEVO FERRARI CON PAREJA
+  // =====================================
+  // FERRARI DEL JUGADOR
+  // =====================================
+
   function drawPlayer() {
     const p = roadPoint(1);
-    const x = p.center + playerX * p.half * 0.78;
 
-    // Proporción del sprite Ferrari
-    const ratio = 1.425;
+    const x =
+      p.center + playerX * p.half * 0.78;
 
-    // Adaptación a móvil y ordenador
-    const w = Math.min(W * 0.36, H * 0.30 * ratio);
-    const h = w / ratio;
+    const { w, h } = getPlayerSize();
 
     const y = H * 0.835;
 
-    if (playerSprite.complete && playerSprite.naturalWidth) {
+    if (
+      playerSprite.complete &&
+      playerSprite.naturalWidth
+    ) {
       ctx.save();
 
-      // Sombra bajo el Ferrari
+      // SOMBRA
       ctx.fillStyle = '#10152266';
 
       ctx.beginPath();
@@ -382,7 +508,7 @@
 
       ctx.fill();
 
-      // Dibujar Ferrari
+      // SPRITE FERRARI
       ctx.drawImage(
         playerSprite,
         x - w / 2,
@@ -392,10 +518,21 @@
       );
 
       ctx.restore();
+
     } else {
-      drawCar(x, y, w, h, '#e52d45', true);
+      drawCar(
+        x,
+        y,
+        w,
+        h,
+        '#e52d45'
+      );
     }
   }
+
+  // =====================================
+  // DIBUJADO GENERAL
+  // =====================================
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
@@ -405,7 +542,7 @@
     drawTraffic();
     drawPlayer();
 
-    // Scanlines
+    // SCANLINES RETRO
     ctx.fillStyle = '#07102012';
 
     for (let y = 0; y < H; y += 4) {
@@ -413,8 +550,13 @@
     }
   }
 
+  // =====================================
+  // GENERACIÓN DE TRÁFICO
+  // =====================================
+
   function spawnTraffic() {
     const lane = Math.floor(Math.random() * 3);
+
     const colors = [
       '#2878d0',
       '#f0c33c',
@@ -426,54 +568,93 @@
     traffic.push({
       z: 0.04,
       lane,
-      color: colors[Math.floor(Math.random() * colors.length)],
+      color: colors[
+        Math.floor(Math.random() * colors.length)
+      ],
       speed: 0.45 + Math.random() * 0.25
     });
   }
+
+  // =====================================
+  // ACTUALIZACIÓN DEL JUEGO
+  // =====================================
 
   function update(dt) {
     if (!running) return;
 
     const step = dt / 16.667;
 
-    speed = lerp(speed, MAX_SPEED, 0.008 * step);
+    speed = lerp(
+      speed,
+      MAX_SPEED,
+      0.008 * step
+    );
 
+    // DIRECCIÓN
     const steer =
-      (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+      (keys.right ? 1 : 0) -
+      (keys.left ? 1 : 0);
 
-    playerX += steer * 0.035 * step *
+    playerX +=
+      steer * 0.035 * step *
       (0.7 + speed / MAX_SPEED * 0.5);
 
     playerX = clamp(playerX, -1.15, 1.15);
 
+    // PENALIZACIÓN POR SALIR DE LA CARRETERA
     if (Math.abs(playerX) > 0.92) {
-      speed = Math.max(75, speed - 1.6 * step);
+      speed = Math.max(
+        75,
+        speed - 1.6 * step
+      );
     } else {
-      speed = Math.min(MAX_SPEED, speed + 0.15 * step);
+      speed = Math.min(
+        MAX_SPEED,
+        speed + 0.15 * step
+      );
     }
 
+    // CURVAS
     curveTimer -= dt;
 
     if (curveTimer <= 0) {
-      curveTarget = (Math.random() - 0.5) * 1.25;
-      curveTimer = 2200 + Math.random() * 2600;
+      curveTarget =
+        (Math.random() - 0.5) * 1.25;
+
+      curveTimer =
+        2200 + Math.random() * 2600;
     }
 
-    curve = lerp(curve, curveTarget, 0.0008 * dt);
+    curve = lerp(
+      curve,
+      curveTarget,
+      0.0008 * dt
+    );
 
-    const travel = speed / 230 * 0.012 * step;
+    // DISTANCIA Y VELOCIDAD
+    const travel =
+      speed / 230 * 0.012 * step;
 
     roadPhase += travel * 100;
-    distance += speed / 3.6 * dt / 1000;
-    score += Math.round(speed / 15 * step);
 
+    distance +=
+      speed / 3.6 * dt / 1000;
+
+    score += Math.round(
+      speed / 15 * step
+    );
+
+    // GENERACIÓN DE COCHES
     spawnTimer -= dt;
 
     if (spawnTimer <= 0) {
       spawnTraffic();
-      spawnTimer = 850 + Math.random() * 800;
+
+      spawnTimer =
+        850 + Math.random() * 800;
     }
 
+    // MOVIMIENTO Y COLISIONES
     for (const car of traffic) {
       car.z += travel * car.speed;
 
@@ -487,8 +668,11 @@
       }
     }
 
-    traffic = traffic.filter(c => c.z < 1.08);
+    traffic = traffic.filter(
+      c => c.z < 1.08
+    );
 
+    // ACTUALIZAR MARCADORES
     speedEl.textContent =
       String(Math.round(speed)).padStart(3, '0');
 
@@ -499,8 +683,15 @@
       String(score).padStart(6, '0');
   }
 
+  // =====================================
+  // BUCLE PRINCIPAL
+  // =====================================
+
   function loop(t) {
-    const dt = Math.min(40, t - lastTime || 16.67);
+    const dt = Math.min(
+      40,
+      t - lastTime || 16.67
+    );
 
     lastTime = t;
 
@@ -512,22 +703,34 @@
 
   requestAnimationFrame(loop);
 
+  // =====================================
+  // INICIAR PARTIDA
+  // =====================================
+
   function startGame() {
     playerX = 0;
     speed = 90;
     distance = 0;
     score = 0;
+
     roadPhase = 0;
+
     curve = 0;
     curveTarget = 0;
     curveTimer = 1500;
+
     spawnTimer = 1000;
     traffic = [];
+
     running = true;
 
     overlay.classList.add('hidden');
     crashOverlay.classList.add('hidden');
   }
+
+  // =====================================
+  // FIN DE PARTIDA
+  // =====================================
 
   function endGame() {
     if (!running) return;
@@ -540,24 +743,42 @@
     crashOverlay.classList.remove('hidden');
   }
 
+  // =====================================
+  // BOTONES DE INTERFAZ
+  // =====================================
+
   document.getElementById('start-button')
     .addEventListener('click', startGame);
 
   document.getElementById('restart-button')
     .addEventListener('click', startGame);
 
+  // =====================================
+  // TECLADO
+  // =====================================
+
   function setKey(key, down) {
-    if (key === 'ArrowLeft' || key === 'a' || key === 'A') {
+    if (
+      key === 'ArrowLeft' ||
+      key === 'a' ||
+      key === 'A'
+    ) {
       keys.left = down;
     }
 
-    if (key === 'ArrowRight' || key === 'd' || key === 'D') {
+    if (
+      key === 'ArrowRight' ||
+      key === 'd' ||
+      key === 'D'
+    ) {
       keys.right = down;
     }
   }
 
   window.addEventListener('keydown', e => {
-    if (['ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+    if (
+      ['ArrowLeft', 'ArrowRight', ' '].includes(e.key)
+    ) {
       e.preventDefault();
     }
 
@@ -572,6 +793,10 @@
     keys.left = false;
     keys.right = false;
   });
+
+  // =====================================
+  // CONTROLES TÁCTILES
+  // =====================================
 
   function bindTouch(id, dir) {
     const el = document.getElementById(id);
@@ -588,8 +813,13 @@
 
     el.addEventListener('pointerdown', down);
 
-    ['pointerup', 'pointercancel', 'pointerleave']
-      .forEach(ev => el.addEventListener(ev, up));
+    [
+      'pointerup',
+      'pointercancel',
+      'pointerleave'
+    ].forEach(ev => {
+      el.addEventListener(ev, up);
+    });
   }
 
   bindTouch('left-button', 'left');
