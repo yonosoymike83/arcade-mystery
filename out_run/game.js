@@ -1125,7 +1125,7 @@
 
     spawnTimer = 1000;
     traffic = [];
-    nextCacheDistance = 25000;
+    nextCacheDistance = 2500;
     cacheModalOpen = false;
     if (cacheOverlay) cacheOverlay.classList.add('hidden');
     keys.left = false;
