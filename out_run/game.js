@@ -1,3 +1,4 @@
+
 (() => {
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -54,8 +55,13 @@
     if (!isMobileDevice()) return;
 
     try {
-      if (!document.fullscreenElement && gameFrame.requestFullscreen) {
-        await gameFrame.requestFullscreen();
+      // Usamos gameShell para incluir también los controles táctiles.
+      if (
+        !document.fullscreenElement &&
+        gameShell &&
+        gameShell.requestFullscreen
+      ) {
+        await gameShell.requestFullscreen();
       }
     } catch (error) {
       // El navegador puede no permitir pantalla completa.
@@ -75,6 +81,7 @@
 
   function updateRotatePrompt() {
     if (!rotateOverlay) return;
+
     const show = isMobileDevice() && isPortrait() && running;
     rotateOverlay.classList.toggle('hidden', !show);
   }
@@ -92,7 +99,6 @@
       updateRotatePrompt();
     }, 250);
   });
-
 
   // =====================================
   // ESTADO DEL JUEGO
@@ -820,7 +826,9 @@
   // INICIAR PARTIDA
   // =====================================
 
-  async function startGame() {\n    await enterArcadeMode();
+  async function startGame() {
+    await enterArcadeMode();
+
     playerX = 0;
     speed = 90;
     distance = 0;
@@ -839,6 +847,7 @@
 
     overlay.classList.add('hidden');
     crashOverlay.classList.add('hidden');
+
     updateRotatePrompt();
   }
 
