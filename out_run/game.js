@@ -226,15 +226,19 @@
     ctx.save();
     ctx.translate(x, y);
 
-    ctx.scale(
-      (flip ? -1 : 1) * size / 160,
-      size / 190
-    );
+    if (flip) {
+      ctx.scale(-1, 1);
+    }
+
+    // Mantener proporción del sprite
+    const height = size * 1.5;
 
     ctx.drawImage(
       palmSprite,
-      -80, -178,
-      160, 190
+      -size / 2,
+      -height,
+      size,
+      height
     );
 
     ctx.restore();
@@ -255,7 +259,7 @@
       const a = roadPoint(d1);
       const b = roadPoint(d2);
 
-      // BANDAS DEL ASFALTO: SENTIDO DE AVANCE
+      // BANDAS DEL ASFALTO
       const band =
         Math.floor((i * 1.6 - roadPhase) / 10) % 2 === 0;
 
@@ -290,7 +294,7 @@
       ctx.closePath();
       ctx.fill();
 
-      // BORDILLOS: SENTIDO DE AVANCE
+      // BORDILLOS
       const ca = Math.max(1, a.half * 0.055);
       const cb = Math.max(1, b.half * 0.055);
 
@@ -315,7 +319,7 @@
       ctx.closePath();
       ctx.fill();
 
-      // LÍNEAS DE CARRIL: SENTIDO DE AVANCE
+      // LÍNEAS DE CARRIL
       if (
         Math.floor((i * 2.5 - roadPhase) / 10) % 2 === 0
       ) {
@@ -340,25 +344,48 @@
           ctx.fill();
         }
       }
+    }
 
-      // PALMERAS
-      if (i % 17 === 0 && d2 > 0.10) {
-        const scale = Math.pow(d2, 1.35);
-        const treeSize = W * 0.105 * scale;
+    // =====================================
+    // PALMERAS EN MOVIMIENTO
+    // =====================================
 
-        drawTree(
-          a.left - W * 0.045 * scale,
-          a.y,
-          treeSize
-        );
+    const treeSpacing = 17;
 
-        drawTree(
-          a.right + W * 0.045 * scale,
-          a.y,
-          treeSize,
-          true
-        );
-      }
+    // Desplazamiento hacia el jugador
+    const treeScroll = (roadPhase * 0.25) % treeSpacing;
+
+    for (
+      let i = treeScroll;
+      i < roadSegments;
+      i += treeSpacing
+    ) {
+      const depth = i / roadSegments;
+
+      if (depth < 0.04) continue;
+
+      const p = roadPoint(depth);
+
+      // Escala según la perspectiva
+      const scale = Math.pow(depth, 1.15);
+
+      // Tamaño de las palmeras
+      const treeSize = W * 0.23 * scale;
+
+      // PALMERA IZQUIERDA
+      drawTree(
+        p.left - treeSize * 0.38,
+        p.y,
+        treeSize
+      );
+
+      // PALMERA DERECHA
+      drawTree(
+        p.right + treeSize * 0.38,
+        p.y,
+        treeSize,
+        true
+      );
     }
   }
 
