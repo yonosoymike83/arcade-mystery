@@ -1,90 +1,14 @@
-const $ = id => document.getElementById(id);
-const actors = ["wolf","goat","cabbage"];
-let side = {shepherd:"A", wolf:"A", goat:"A", cabbage:"A"};
-let moves = 0, passenger = "none", busy = false;
-
-const labels = {wolf:"el lobo", goat:"la cabra", cabbage:"la lechuga"};
-const actorEls = Object.fromEntries(["shepherd",...actors].map(k=>[k,$(k)]));
-const positions = {
-  A:{shepherd:[7,39],wolf:[16,55],goat:[7,68],cabbage:[21,75]},
-  B:{shepherd:[83,39],wolf:[74,55],goat:[83,68],cabbage:[69,75]}
-};
-function placeActors(){
-  for(const key of ["shepherd",...actors]){
-    const [x,y]=positions[side[key]];
-    actorEls[key].style.left=x+"%"; actorEls[key].style.top=y+"%";
-  }
-  $("boat").style.left=side.shepherd==="A"?"30%":"57%";
-}
-function setMessage(text,speaker="DIARIO DEL VIAJERO"){
-  $("message").textContent=text; $("speaker").textContent=speaker;
-}
-function update(){
-  $("moves").textContent=moves;
-  $("status").textContent=side.shepherd==="A"?"ENCUENTRA LA SOLUCIÓN":"¡CRUZA EL RÍO!";
-  document.querySelectorAll(".choice").forEach(b=>b.classList.toggle("selected",b.dataset.passenger===passenger));
-}
-function unsafe(){
-  if(side.wolf===side.goat && side.shepherd!==side.wolf) return "wolf";
-  if(side.goat===side.cabbage && side.shepherd!==side.goat) return "goat";
-  return null;
-}
-function showResult(icon,title,text,kind){
-  $("resultIcon").textContent=icon; $("resultTitle").textContent=title; $("resultText").textContent=text;
-  $("continue").textContent=kind==="win"?"VER RECOMPENSA":"VOLVER A INTENTAR";
-  $("overlay").classList.remove("hidden");
-  $("continue").dataset.kind=kind;
-}
-function cross(){
-  if(busy)return;
-  const from=side.shepherd, to=from==="A"?"B":"A";
-  if(passenger!=="none" && side[passenger]!==from){
-    setMessage("Ese acompañante no está en esta orilla. Acércate primero a él.","¡NO PUEDES HACER ESO!");
-    return;
-  }
-  busy=true;
-  $("cross").disabled=true;
-  setMessage(passenger==="none"?"El pastor cruza solo al otro lado...":`El pastor y ${labels[passenger]} cruzan el río...`,"¡EN MARCHA!");
-  side.shepherd=to;
-  if(passenger!=="none") side[passenger]=to;
-  moves++;
-  $("boat").classList.add("sailing");
-  placeActors(); update();
-  setTimeout(()=>{
-    const danger=unsafe();
-    busy=false; $("cross").disabled=false; $("boat").classList.remove("sailing");
-    if(danger==="wolf"){
-      actorEls.wolf.classList.add("eating"); actorEls.goat.classList.add("eating");
-      showResult("🐺","¡Oh, no!","Has dejado al lobo a solas con la cabra. El lobo se ha comido a la cabra.","fail");
-    }else if(danger==="goat"){
-      actorEls.goat.classList.add("eating"); actorEls.cabbage.classList.add("eating");
-      showResult("🐐","¡Vaya desastre!","Has dejado a la cabra a solas con la lechuga. ¡Se la ha comido!","fail");
-    }else if(["wolf","goat","cabbage"].every(k=>side[k]==="B")){
-      $("sparkle").style.display="block";
-      showResult("🏆","¡MISIÓN CUMPLIDA!","¡Lo has conseguido! El pastor, el lobo, la cabra y la lechuga están a salvo en la otra orilla.","win");
-    }else{
-      setMessage("Bien hecho. Observa quién se queda en cada orilla antes de volver a cruzar.","CRUCE COMPLETADO");
-    }
-    passenger="none"; update();
-  },1150);
-}
-function reset(){
-  side={shepherd:"A",wolf:"A",goat:"A",cabbage:"A"};moves=0;passenger="none";busy=false;
-  actorEls.wolf.classList.remove("eating");actorEls.goat.classList.remove("eating");$("sparkle").style.display="none";
-  $("overlay").classList.add("hidden");$("cross").disabled=false;
-  placeActors();update();
-  setMessage("El pastor debe llevar al lobo, la cabra y la lechuga hasta la otra orilla. La barca solo puede transportar al pastor y a uno de ellos.");
-}
-document.querySelectorAll(".choice").forEach(b=>b.addEventListener("click",()=>{if(!busy){passenger=b.dataset.passenger;update();}}));
-$("cross").addEventListener("click",cross);
-$("reset").addEventListener("click",reset);
-$("continue").addEventListener("click",()=>{
-  const kind=$("continue").dataset.kind;
-  $("overlay").classList.add("hidden");
-  actorEls.wolf.classList.remove("eating");actorEls.goat.classList.remove("eating");
-  if(kind==="win"){
-    setMessage("Has demostrado tu ingenio. En la siguiente versión, aquí aparecerán las coordenadas del Mystery Cache.","¡ENHORABUENA!");
-    $("status").textContent="ACERTIJO RESUELTO";
-  }else reset();
-});
-placeActors();update();
+const $=id=>document.getElementById(id),items=['wolf','goat','cabbage'],names={wolf:'el lobo',goat:'la cabra',cabbage:'la lechuga'},els=Object.fromEntries(['shepherd',...items].map(k=>[k,$(k)]));
+let side={shepherd:'A',wolf:'A',goat:'A',cabbage:'A'},who='none',moves=0,busy=false,won=false;
+const slots={A:{shepherd:[6,40],wolf:[15,55],goat:[6,69],cabbage:[20,76]},B:{shepherd:[81,40],wolf:[72,55],goat:[81,69],cabbage:[67,76]}};
+function pos(el,x,y){el.style.left=x+'%';el.style.top=y+'%'}function place(){for(let k of ['shepherd',...items])pos(els[k],...slots[side[k]][k]);$('boat').style.left=side.shepherd==='A'?'28.5%':'56.5%'}
+function msg(t,s='DIARIO DEL VIAJERO'){$('speaker').textContent=s;$('message').textContent=t}
+function ui(){$('moves').textContent=moves;$('status').textContent=won?'ACERTIJO RESUELTO':side.shepherd==='A'?'ENCUENTRA LA SOLUCIÓN':'¡CRUZA EL RÍO!';document.querySelectorAll('.choice').forEach(b=>b.classList.toggle('selected',b.dataset.who===who))}
+function peril(){if(side.wolf===side.goat&&side.shepherd!==side.wolf)return'wolf';if(side.goat===side.cabbage&&side.shepherd!==side.goat)return'goat';return null}
+function result(icon,title,text,success=false){$('icon').textContent=icon;$('title').textContent=title;$('detail').textContent=text;$('again').textContent=success?'CONTINUAR':'REINTENTAR';$('again').dataset.success=success?'1':'0';$('modal').classList.remove('hidden')}
+function cross(){if(busy||won)return;let from=side.shepherd,to=from==='A'?'B':'A';if(who!=='none'&&side[who]!==from){msg('Ese personaje está en la otra orilla. No puede subir a esta barca.','¡NO PUEDES!');els[who].animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:350});return}
+busy=true;$('cross').disabled=true;msg(who==='none'?'El pastor sube a la barca...':`El pastor ayuda a subir a ${names[who]}...`,'¡EN MARCHA!');els.shepherd.classList.add('walking');if(who!=='none')els[who].classList.add('walking');
+setTimeout(()=>{els.shepherd.classList.remove('walking');if(who!=='none')els[who].classList.remove('walking');pos(els.shepherd,43,47);els.shepherd.classList.add('riding');if(who!=='none'){pos(els[who],49,51);els[who].classList.add('riding')}$('boat').style.left='42.5%';msg('La barca navega por el río...','CRUZANDO');setTimeout(()=>{$('boat').style.left=to==='A'?'28.5%':'56.5%';side.shepherd=to;if(who!=='none')side[who]=to;setTimeout(()=>{els.shepherd.classList.remove('riding');if(who!=='none')els[who].classList.remove('riding');place();moves++;ui();busy=false;$('cross').disabled=false;let d=peril();if(d==='wolf'){els.wolf.classList.add('eating');els.goat.classList.add('eating');msg('¡El lobo se abalanza sobre la cabra!','¡OH, NO!');setTimeout(()=>result('🐺','¡EL LOBO SE HA COMIDO A LA CABRA!','Has dejado al lobo y a la cabra solos en la misma orilla.'),500)}else if(d==='goat'){els.goat.classList.add('eating');els.cabbage.classList.add('eating');msg('¡La cabra empieza a comerse la lechuga!','¡OH, NO!');setTimeout(()=>result('🐐','¡LA CABRA SE HA COMIDO LA LECHUGA!','Has dejado a la cabra sola con la lechuga.'),500)}else if(items.every(k=>side[k]==='B')){won=true;ui();$('effect').textContent='✨🏆✨';$('effect').style.display='block';msg('¡Todos han llegado sanos y salvos a la otra orilla!','¡MISIÓN CUMPLIDA!');setTimeout(()=>result('🏆','¡ACERTIJO RESUELTO!','Has cruzado el río sin perder a nadie. ¡Enhorabuena!',true),500)}else msg('La barca ha llegado. Elige quién te acompaña en el siguiente viaje.','CRUCE COMPLETADO');who='none';ui()},700)},1100)},400)}
+function reset(){side={shepherd:'A',wolf:'A',goat:'A',cabbage:'A'};who='none';moves=0;busy=false;won=false;for(let k of ['shepherd',...items])els[k].className='actor '+k;$('effect').style.display='none';$('modal').classList.add('hidden');$('cross').disabled=false;place();ui();msg('El pastor debe llevar a todos a la otra orilla. La barca solo puede transportar al pastor y a un acompañante.')}
+document.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>{if(busy||won)return;who=b.dataset.who;ui();msg(who==='none'?'El pastor cruzará solo.':`Has elegido viajar con ${names[who]}.`,'SELECCIÓN')}));
+$('cross').addEventListener('click',cross);$('reset').addEventListener('click',reset);$('again').addEventListener('click',()=>{let success=$('again').dataset.success==='1';$('modal').classList.add('hidden');if(!success)reset();else msg('En la próxima actualización podremos mostrar aquí las coordenadas del Mystery Cache.','¡ENHORABUENA!')});place();ui();
