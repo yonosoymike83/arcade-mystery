@@ -38,14 +38,161 @@
   const crashOverlay = document.getElementById('crash-overlay');
   const finalStats = document.getElementById('final-stats');
 
-  // Cambia esta línea cuando tengas las coordenadas definitivas del caché.
-  const CACHE_COORDINATES = 'COORDENADAS PENDIENTES';
-  let cacheOverlay = null;
-  let cacheCopyButton = null;
-  let cacheModalOpen = false;
-
   const rotateOverlay = document.getElementById('rotate-overlay');
   const gameShell = document.getElementById('game-shell');
+
+  // =====================================
+  // GEOCACHING: MONEDAS Y COORDENADAS
+  // =====================================
+
+  const CACHE_COORDINATES = 'COORDENADAS PENDIENTES';
+  const CACHE_INTERVAL = 2500; // Una moneda cada 2,5 km
+  let nextCacheDistance = CACHE_INTERVAL;
+  let cacheModalOpen = false;
+  let cacheOverlay = null;
+
+  function createCacheOverlay() {
+    if (cacheOverlay) return;
+
+    const parent = gameShell || document.body;
+    if (gameShell) gameShell.style.position = 'relative';
+
+    cacheOverlay = document.createElement('div');
+    cacheOverlay.id = 'cache-overlay';
+    Object.assign(cacheOverlay.style, {
+      // Fijo respecto a la ventana: evita que el modal se recorte
+      // cuando el juego se muestra en horizontal en un móvil.
+      position: 'fixed',
+      inset: '0',
+      zIndex: '20000',
+      display: 'none',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 'max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom))',
+      background: 'rgba(0,0,0,.82)',
+      fontFamily: 'Arial, Helvetica, sans-serif',
+      textAlign: 'center',
+      boxSizing: 'border-box',
+      overflowY: 'auto',
+      overscrollBehavior: 'contain'
+    });
+
+    const panel = document.createElement('div');
+    Object.assign(panel.style, {
+      width: 'min(560px, 100%)',
+      maxHeight: 'calc(100dvh - 20px)',
+      overflowY: 'auto',
+      boxSizing: 'border-box',
+      padding: 'clamp(14px, 3.2vw, 28px) clamp(12px, 3vw, 22px)',
+      border: '2px solid #ffd84a',
+      borderRadius: '10px',
+      background: 'linear-gradient(160deg,#17233a,#080d18)',
+      color: '#fff',
+      boxShadow: '0 0 30px rgba(255,216,74,.28)',
+      WebkitOverflowScrolling: 'touch'
+    });
+
+    const title = document.createElement('div');
+    title.textContent = '¡MONEDA GEOCACHING!';
+    Object.assign(title.style, {
+      color: '#ffd84a',
+      fontSize: 'clamp(18px, 4.2vw, 28px)',
+      lineHeight: '1.08',
+      fontWeight: '900',
+      marginBottom: 'clamp(8px, 2vh, 14px)'
+    });
+
+    const message = document.createElement('p');
+    message.textContent = 'Has encontrado una moneda especial. Aquí tienes las coordenadas del siguiente punto:';
+    Object.assign(message.style, {
+      fontSize: 'clamp(12px, 2.2vw, 15px)',
+      lineHeight: '1.35',
+      color: '#e5eaf2',
+      margin: '0 0 clamp(8px, 1.8vh, 16px)'
+    });
+
+    const coordinates = document.createElement('div');
+    coordinates.id = 'cache-coordinates';
+    coordinates.textContent = CACHE_COORDINATES;
+    Object.assign(coordinates.style, {
+      padding: 'clamp(9px, 1.8vh, 13px) 10px',
+      marginBottom: 'clamp(10px, 2vh, 18px)',
+      borderRadius: '6px',
+      background: '#050914',
+      color: '#ffe28a',
+      fontSize: 'clamp(14px,3.2vw,20px)',
+      fontWeight: 'bold',
+      letterSpacing: '.04em',
+      overflowWrap: 'anywhere'
+    });
+
+    const buttons = document.createElement('div');
+    Object.assign(buttons.style, {
+      display: 'flex',
+      gap: '8px',
+      justifyContent: 'center',
+      flexWrap: 'wrap',
+      width: '100%'
+    });
+
+    const copyButton = document.createElement('button');
+    copyButton.textContent = 'COPIAR COORDENADAS';
+    Object.assign(copyButton.style, {
+      padding: 'clamp(10px, 1.8vh, 13px) 12px',
+      minHeight: '42px',
+      maxWidth: '100%',
+      border: '0',
+      borderRadius: '6px',
+      background: '#ffd84a',
+      color: '#17120a',
+      fontSize: 'clamp(11px, 2.2vw, 15px)',
+      fontWeight: '900',
+      cursor: 'pointer',
+      touchAction: 'manipulation'
+    });
+    copyButton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(CACHE_COORDINATES);
+        copyButton.textContent = '¡COPIADAS!';
+      } catch (error) {
+        copyButton.textContent = 'NO SE PUDO COPIAR';
+      }
+    });
+
+    const continueButton = document.createElement('button');
+    continueButton.textContent = 'CONTINUAR';
+    Object.assign(continueButton.style, {
+      padding: 'clamp(10px, 1.8vh, 13px) 16px',
+      minHeight: '42px',
+      maxWidth: '100%',
+      border: '2px solid #91a4c5',
+      borderRadius: '6px',
+      background: 'transparent',
+      color: '#fff',
+      fontSize: 'clamp(11px, 2.2vw, 15px)',
+      fontWeight: '900',
+      cursor: 'pointer',
+      touchAction: 'manipulation'
+    });
+    continueButton.addEventListener('click', () => {
+      cacheOverlay.style.display = 'none';
+      cacheModalOpen = false;
+      copyButton.textContent = 'COPIAR COORDENADAS';
+    });
+
+    buttons.append(copyButton, continueButton);
+    panel.append(title, message, coordinates, buttons);
+    cacheOverlay.appendChild(panel);
+    parent.appendChild(cacheOverlay);
+  }
+
+  function collectCache() {
+    createCacheOverlay();
+    const coordinates = document.getElementById('cache-coordinates');
+    if (coordinates) coordinates.textContent = CACHE_COORDINATES;
+    cacheOverlay.style.display = 'flex';
+    cacheModalOpen = true;
+  }
 
   // Cuenta atrás de salida
   let countdownActive = false;
@@ -123,187 +270,6 @@
     speed = 0;
   }
 
-  // =====================================
-  // MONEDA GEOCACHING Y VENTANA DE PREMIO
-  // =====================================
-
-  function createCacheOverlay() {
-    if (cacheOverlay) return;
-
-    const gameFrame = document.getElementById('game-frame');
-    if (!gameFrame) return;
-
-    cacheOverlay = document.createElement('div');
-    cacheOverlay.id = 'cache-overlay';
-    cacheOverlay.className = 'overlay hidden';
-
-    const panel = document.createElement('div');
-    panel.className = 'panel';
-
-    const eyebrow = document.createElement('div');
-    eyebrow.className = 'eyebrow';
-    eyebrow.textContent = 'MYSTERY ROAD · GEOCACHING';
-
-    const heading = document.createElement('h2');
-    heading.appendChild(document.createTextNode('¡FELICIDADES!'));
-    const headingLine = document.createElement('span');
-    headingLine.textContent = 'CACHÉ ENCONTRADO';
-    heading.appendChild(document.createElement('br'));
-    heading.appendChild(headingLine);
-
-    const subtitle = document.createElement('div');
-    subtitle.className = 'subtitle';
-    subtitle.textContent = 'HAS ENCONTRADO LAS COORDENADAS';
-
-    const coordinateBox = document.createElement('div');
-    coordinateBox.id = 'cache-coordinate';
-    coordinateBox.textContent = CACHE_COORDINATES;
-    Object.assign(coordinateBox.style, {
-      margin: '18px 0',
-      padding: '13px 10px',
-      border: '1px solid var(--cyan)',
-      background: '#071020',
-      color: 'var(--yellow)',
-      fontFamily: "'Roboto Mono', monospace",
-      fontSize: 'clamp(11px, 2.2vw, 16px)',
-      fontWeight: '800',
-      lineHeight: '1.6',
-      overflowWrap: 'anywhere',
-      boxShadow: 'inset 0 0 12px #35e7f233'
-    });
-
-    const buttons = document.createElement('div');
-    Object.assign(buttons.style, {
-      display: 'flex',
-      justifyContent: 'center',
-      flexWrap: 'wrap',
-      gap: '12px',
-      marginTop: '8px'
-    });
-
-    cacheCopyButton = document.createElement('button');
-    cacheCopyButton.type = 'button';
-    cacheCopyButton.textContent = 'COPIAR COORDENADAS';
-    Object.assign(cacheCopyButton.style, {
-      fontSize: 'clamp(8px, 1.5vw, 10px)',
-      padding: '13px 12px'
-    });
-    cacheCopyButton.addEventListener('click', copyCacheCoordinates);
-
-    const continueButton = document.createElement('button');
-    continueButton.type = 'button';
-    continueButton.textContent = 'SEGUIR CONDUCIENDO';
-    Object.assign(continueButton.style, {
-      fontSize: 'clamp(8px, 1.5vw, 10px)',
-      padding: '13px 12px',
-      background: 'var(--cyan)',
-      boxShadow: '4px 4px 0 #2456a5'
-    });
-    continueButton.addEventListener('click', resumeAfterCache);
-
-    buttons.appendChild(cacheCopyButton);
-    buttons.appendChild(continueButton);
-    panel.appendChild(eyebrow);
-    panel.appendChild(heading);
-    panel.appendChild(subtitle);
-    panel.appendChild(coordinateBox);
-    panel.appendChild(buttons);
-    cacheOverlay.appendChild(panel);
-    gameFrame.appendChild(cacheOverlay);
-  }
-
-  async function copyCacheCoordinates() {
-    let copied = false;
-
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(CACHE_COORDINATES);
-        copied = true;
-      } else {
-        const field = document.createElement('textarea');
-        field.value = CACHE_COORDINATES;
-        field.style.position = 'fixed';
-        field.style.opacity = '0';
-        document.body.appendChild(field);
-        field.select();
-        copied = document.execCommand('copy');
-        field.remove();
-      }
-    } catch (error) {
-      copied = false;
-    }
-
-    if (cacheCopyButton) {
-      cacheCopyButton.textContent = copied ? '¡COPIADAS!' : 'NO SE PUDO COPIAR';
-      setTimeout(() => {
-        if (cacheCopyButton) cacheCopyButton.textContent = 'COPIAR COORDENADAS';
-      }, 1800);
-    }
-  }
-
-  function collectCache() {
-    if (cacheModalOpen) return;
-    createCacheOverlay();
-    if (!cacheOverlay) return;
-
-    cacheModalOpen = true;
-    keys.left = false;
-    keys.right = false;
-    cacheOverlay.classList.remove('hidden');
-  }
-
-  function resumeAfterCache() {
-    if (!cacheOverlay) return;
-    cacheOverlay.classList.add('hidden');
-    cacheModalOpen = false;
-    keys.left = false;
-    keys.right = false;
-    // Evita que el tiempo de pausa provoque un salto en el siguiente fotograma.
-    lastTime = performance.now();
-  }
-
-  function drawCacheCoin(cache) {
-    const p = roadPoint(cache.z);
-    const laneX = p.left + (p.right - p.left) * ((cache.lane + 0.5) / 3);
-    const scale = Math.pow(cache.z, 1.2);
-    const radius = Math.max(3, W * 0.025 * scale);
-    const y = p.y - radius * 0.85;
-
-    ctx.save();
-    ctx.fillStyle = '#10152288';
-    ctx.beginPath();
-    ctx.ellipse(laneX, p.y - radius * 0.08, radius * 0.95, radius * 0.25, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    const gold = ctx.createRadialGradient(
-      laneX - radius * 0.35, y - radius * 0.4, radius * 0.08,
-      laneX, y, radius
-    );
-    gold.addColorStop(0, '#fff8b5');
-    gold.addColorStop(0.42, '#ffd84a');
-    gold.addColorStop(1, '#b87516');
-    ctx.fillStyle = gold;
-    ctx.strokeStyle = '#fff0a0';
-    ctx.lineWidth = Math.max(1, radius * 0.13);
-    ctx.beginPath();
-    ctx.arc(laneX, y, radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.strokeStyle = '#9b5b13';
-    ctx.lineWidth = Math.max(1, radius * 0.08);
-    ctx.beginPath();
-    ctx.arc(laneX, y, radius * 0.72, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = '#71420e';
-    ctx.font = `900 ${Math.max(4, radius * 0.72)}px Arial`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('GC', laneX, y + radius * 0.04);
-    ctx.restore();
-  }
-
   // Pantalla completa y orientación horizontal
   function isMobileDevice() {
     return window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
@@ -378,7 +344,6 @@
 
   let spawnTimer = 0;
   let traffic = [];
-  let nextCacheDistance = 2500;
 
   let keys = {
     left: false,
@@ -767,6 +732,39 @@
   // TRÁFICO CON SPRITES
   // =====================================
 
+  function drawCacheCoin(cache) {
+    const p = roadPoint(cache.z);
+    const laneX = p.left + (p.right - p.left) * ((cache.lane + 0.5) / 3);
+    const scale = Math.pow(cache.z, 1.2);
+    const radius = Math.max(5, W * 0.035 * scale);
+    const y = p.y - radius * 0.9;
+
+    ctx.save();
+    ctx.shadowColor = '#ffd700';
+    ctx.shadowBlur = 18 * scale + 5;
+    ctx.fillStyle = '#ffd84a';
+    ctx.strokeStyle = '#fff8b5';
+    ctx.lineWidth = Math.max(1, radius * 0.18);
+    ctx.beginPath();
+    ctx.arc(laneX, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#a96713';
+    ctx.lineWidth = Math.max(1, radius * 0.09);
+    ctx.beginPath();
+    ctx.arc(laneX, y, radius * 0.72, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#71420e';
+    ctx.font = `900 ${Math.max(6, radius * 0.8)}px Arial`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('GC', laneX, y);
+    ctx.restore();
+  }
+
   function drawTraffic() {
     // Dibujar primero los coches lejanos
     traffic.sort((a, b) => a.z - b.z);
@@ -853,6 +851,7 @@
 
     ctx.imageSmoothingEnabled = true;
   }
+
   // =====================================
   // FERRARI DEL JUGADOR
   // =====================================
@@ -1014,15 +1013,15 @@
     distance +=
       speed / 3.6 * dt / 1000;
 
-    // Una moneda especial por cada hito de 2.5 km.
+    // Una moneda especial por cada hito de distancia.
     if (distance >= nextCacheDistance) {
       traffic.push({
-        z: 0.04,
-        lane: Math.floor(Math.random() * 3),
-        speed: 0.45 + Math.random() * 0.25,
+        z: 0.08,
+        lane: 1,
+        speed: 0.8,
         isCache: true
       });
-      nextCacheDistance += 2500;
+      nextCacheDistance += CACHE_INTERVAL;
     }
 
     score += Math.round(
@@ -1050,7 +1049,7 @@
       const playerPosition =
         playerX * 0.78;
 
-      // La moneda se recoge; los vehículos provocan el accidente habitual.
+      // Colisión con coches o recogida de moneda.
       if (
         car.z > 0.84 &&
         car.z < 1.02 &&
@@ -1100,7 +1099,6 @@
   }
 
   requestAnimationFrame(loop);
-  createCacheOverlay();
 
   // =====================================
   // INICIAR PARTIDA
@@ -1125,9 +1123,10 @@
 
     spawnTimer = 1000;
     traffic = [];
-    nextCacheDistance = 2500;
+    nextCacheDistance = CACHE_INTERVAL;
     cacheModalOpen = false;
-    if (cacheOverlay) cacheOverlay.classList.add('hidden');
+    createCacheOverlay();
+    if (cacheOverlay) cacheOverlay.style.display = 'none';
     keys.left = false;
     keys.right = false;
 
