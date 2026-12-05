@@ -350,7 +350,7 @@
     // PALMERAS EN MOVIMIENTO
     // =====================================
 
-    const treeSpacing = 17;
+    const treeSpacing = 25;
 
     // Desplazamiento hacia el jugador
     const treeScroll = (roadPhase * 0.25) % treeSpacing;
@@ -370,7 +370,7 @@
       const scale = Math.pow(depth, 1.15);
 
       // Tamaño de las palmeras
-      const treeSize = W * 0.23 * scale;
+      const treeSize = W * 0.30 * scale;
 
       // PALMERA IZQUIERDA
       drawTree(
