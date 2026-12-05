@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;700;800;900&display=swap');
+:root{--ink:#172b42;--cream:#fff8df;--blue:#287fbd;--gold:#ffc95b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101c2b;color:var(--ink);font-family:Nunito,system-ui,sans-serif}
+body{display:grid;place-items:center;padding:clamp(0px,2vw,18px)}
+.game-shell{width:min(1120px,100%);height:min(820px,100dvh);min-height:570px;background:#f4e8bd;border:8px solid #263d59;border-radius:22px;box-shadow:0 18px 55px #0008,inset 0 0 0 4px #fff8;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:58px;flex:none;background:linear-gradient(#385b7d,#233e5d);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:4px solid #182e47;font-family:'Press Start 2P',monospace;font-size:10px}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:1px}.brand-ball{width:24px;height:24px;border-radius:50%;background:#fff;color:#d34a40;display:grid;place-items:center;border:3px solid #182e47;font-size:14px}.counter{background:#182e47;padding:10px 13px;border-radius:8px;box-shadow:inset 0 0 0 2px #6c8ba7}.counter b{color:#ffdc79;font-size:13px;margin-left:8px}
+.scene{flex:1;min-height:270px;padding:10px;background:#8ecf79;overflow:hidden}
+.world{height:100%;min-height:250px;position:relative;overflow:hidden;border:5px solid #315b45;border-radius:12px;background:
+ repeating-linear-gradient(0deg,#7ec66c 0 26px,#76bd65 26px 52px),
+ repeating-linear-gradient(90deg,transparent 0 26px,#ffffff08 26px 52px)}
+.bank{position:absolute;top:0;bottom:0;width:37%;background-color:#82c96d;background-image:radial-gradient(#5cae58 1.5px,transparent 2px),radial-gradient(#a0d77b 2px,transparent 3px);background-size:27px 29px,43px 39px;background-position:0 0,10px 12px}
+.bank-left{left:0}.bank-right{right:0}
+.river{position:absolute;left:36%;width:28%;top:-5%;height:110%;background:repeating-linear-gradient(160deg,#2788ce 0 17px,#329bd9 17px 34px,#247bbd 34px 49px);border-left:8px solid #8a795c;border-right:8px solid #8a795c;box-shadow:inset 0 0 0 4px #a5d9ef}
+.water-shimmer{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 30px,#b8e9ff55 31px 33px,transparent 34px 62px);animation:water 2.8s linear infinite}
+@keyframes water{to{background-position:0 62px}}
+.dock{position:absolute;top:49%;width:9%;height:17%;background:repeating-linear-gradient(0deg,#a66c3e 0 9px,#714528 10px 12px);border:4px solid #5b3b29;z-index:2;border-radius:5px}
+.dock-left{left:29%}.dock-right{right:29%}
+.boat{position:absolute;z-index:5;left:30%;top:48%;width:13%;height:18%;background:linear-gradient(#b77b42 0 18%,#754326 19% 84%,#4c3023 85%);border:5px solid #583923;border-radius:15% 15% 45% 45%;clip-path:polygon(0 0,100% 0,84% 100%,16% 100%);transition:left 1.15s cubic-bezier(.45,.05,.35,1);filter:drop-shadow(0 7px 2px #164b6c66)}
+.boat-seat{position:absolute;inset:20% 12% 35%;border:3px solid #d59a5b;border-radius:4px;background:#86532f}.boat-wake{position:absolute;right:-20px;bottom:-13px;color:#d7f4ff;font-size:30px}
+.actor{position:absolute;z-index:7;width:10%;min-width:55px;display:flex;flex-direction:column;align-items:center;gap:1px;transition:left 1.05s ease,top .5s ease,transform .25s;filter:drop-shadow(0 4px 1px #24452d66)}
+.actor .sprite{font-size:clamp(30px,5vw,58px);line-height:1.15;image-rendering:pixelated;text-shadow:2px 2px #fff8}
+.actor small{font-family:'Press Start 2P',monospace;font-size:7px;background:#fff2c9;border:2px solid #6b593e;border-radius:4px;padding:4px 5px;color:#3b352b}
+.shepherd{left:7%;top:39%}.wolf{left:16%;top:55%}.goat{left:7%;top:68%}.cabbage{left:21%;top:75%}
+.trees{position:absolute;z-index:1;font-size:clamp(25px,4vw,48px);line-height:1.4;opacity:.9}.trees-left{left:2%;top:2%}.trees-right{right:2%;top:3%}
+.flowers{position:absolute;left:27%;top:12%;color:#ffe7a0;font-size:24px;line-height:1.5}.shore-label{position:absolute;bottom:8px;font-family:'Press Start 2P',monospace;font-size:8px;color:#315b45;background:#eff6c7aa;padding:6px;border-radius:4px}.left-label{left:10px}.right-label{right:10px}
+.sparkle{position:absolute;display:none;z-index:10;left:50%;top:35%;font-size:42px;color:#fff4a8;text-shadow:0 0 12px #fff;animation:pop .6s infinite alternate}@keyframes pop{to{transform:scale(1.4) rotate(25deg)}}
+.lower{display:grid;grid-template-columns:1.1fr .9fr;gap:12px;padding:12px;background:#e8d9a9;border-top:5px solid #a68d59}
+.dialogue,.controls{background:#fff9e6;border:4px solid #526b83;border-radius:12px;box-shadow:inset 0 0 0 3px #d5e0dc;padding:12px 15px;min-height:145px}
+.speaker,.selection-title{font-family:'Press Start 2P',monospace;font-size:9px;color:#45617a;margin-bottom:10px}
+.dialogue p{font-size:15px;line-height:1.4;margin:0;font-weight:800}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.choice,.secondary{border:2px solid #8396a4;background:#e8eef0;color:#233c55;border-radius:7px;padding:8px 5px;font-weight:900;font-size:13px;cursor:pointer}.choice.selected{background:#ffe19a;border-color:#c58d32;box-shadow:inset 0 0 0 2px #fff4c9}
+.action-row{display:flex;gap:8px;margin-top:8px}.primary{flex:1;border:3px solid #733d2b;border-radius:8px;background:linear-gradient(#f6a24e,#e66a3e);color:white;text-shadow:1px 2px #873c2c;padding:11px 12px;font-family:'Press Start 2P',monospace;font-size:10px;box-shadow:0 4px 0 #713d31;cursor:pointer}.primary:active,.secondary:active,.choice:active{transform:translateY(2px)}.primary span{font-size:16px;margin-left:8px}.secondary{width:48px;font-size:23px;background:#dce7ed}
+footer{height:27px;flex:none;background:#203a56;color:#d7e5ed;display:flex;justify-content:space-between;align-items:center;padding:0 15px;font-family:'Press Start 2P',monospace;font-size:7px}
+.overlay{position:fixed;inset:0;background:#081522bb;display:grid;place-items:center;padding:20px;z-index:30}.overlay.hidden{display:none}.result-card{width:min(390px,100%);background:#fff8e4;border:6px solid #526b83;border-radius:16px;padding:24px;text-align:center;box-shadow:0 15px 40px #0008}.result-icon{font-size:52px}.result-card h2{font-family:'Press Start 2P',monospace;font-size:16px;line-height:1.5}.result-card p{font-weight:800;line-height:1.5}.result-card .primary{width:100%;margin-top:10px}
+.actor.eating{animation:shake .18s infinite alternate}@keyframes shake{to{transform:rotate(12deg) scale(1.12)}}
+@media(max-width:700px){body{padding:0}.game-shell{height:100dvh;min-height:0;border:0;border-radius:0}.topbar{height:48px;padding:0 10px;font-size:8px}.counter{padding:8px}.scene{padding:5px;min-height:250px}.world{border-width:3px}.actor{min-width:42px}.actor small{font-size:5px;padding:3px}.boat{width:17%;height:17%;left:29%}.dock-left{left:29%;width:10%}.dock-right{right:29%;width:10%}.lower{grid-template-columns:1fr;gap:7px;padding:7px}.dialogue,.controls{min-height:0;padding:9px 11px}.dialogue p{font-size:13px}.speaker,.selection-title{font-size:8px;margin-bottom:7px}.choice{padding:6px 3px;font-size:12px}.primary{padding:10px;font-size:9px}.action-row{margin-top:7px}footer{font-size:6px;height:22px}}
+@media(max-height:650px) and (min-width:701px){.lower{padding:8px}.dialogue,.controls{min-height:120px}.dialogue p{font-size:13px}}
