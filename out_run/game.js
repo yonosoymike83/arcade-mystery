@@ -1,4 +1,3 @@
-
 (() => {
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -42,6 +41,82 @@
   const rotateOverlay = document.getElementById('rotate-overlay');
   const gameShell = document.getElementById('game-shell');
 
+  // Cuenta atrás de salida
+  let countdownActive = false;
+  let countdownLayer = null;
+  let countdownText = null;
+
+  function createCountdownLayer() {
+    if (countdownLayer || !gameShell) return;
+
+    gameShell.style.position = 'relative';
+
+    countdownLayer = document.createElement('div');
+    countdownLayer.id = 'start-countdown';
+    Object.assign(countdownLayer.style, {
+      position: 'absolute',
+      inset: '0',
+      zIndex: '10000',
+      display: 'none',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexDirection: 'column',
+      background: 'rgba(0, 0, 0, 0.16)',
+      pointerEvents: 'none',
+      fontFamily: 'Arial, Helvetica, sans-serif',
+      textAlign: 'center'
+    });
+
+    countdownText = document.createElement('div');
+    Object.assign(countdownText.style, {
+      color: '#fff4c2',
+      fontSize: 'clamp(76px, 22vw, 190px)',
+      lineHeight: '1',
+      fontWeight: '900',
+      letterSpacing: '0.04em',
+      fontStyle: 'italic',
+      textShadow: '0 5px 0 #9d2929, 0 9px 24px rgba(0,0,0,.9)',
+      transform: 'scale(1)'
+    });
+
+    countdownLayer.appendChild(countdownText);
+    gameShell.appendChild(countdownLayer);
+  }
+
+  function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  async function playStartCountdown() {
+    createCountdownLayer();
+    if (!countdownLayer || !countdownText) {
+      countdownActive = false;
+      speed = 0;
+      return;
+    }
+
+    countdownLayer.style.display = 'flex';
+
+    for (const number of ['3', '2', '1', 'DRIVE!']) {
+      countdownText.textContent = number;
+      countdownText.style.fontSize = number === 'DRIVE!'
+        ? 'clamp(58px, 16vw, 140px)'
+        : 'clamp(76px, 22vw, 190px)';
+      countdownText.animate(
+        [
+          { transform: 'scale(1.35)', opacity: 0.35 },
+          { transform: 'scale(1)', opacity: 1 }
+        ],
+        { duration: 260, easing: 'ease-out' }
+      );
+      await wait(number === 'DRIVE!' ? 650 : 850);
+    }
+
+    countdownLayer.style.display = 'none';
+    countdownActive = false;
+    speed = 0;
+  }
+
   // Pantalla completa y orientación horizontal
   function isMobileDevice() {
     return window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
@@ -56,11 +131,7 @@
 
     try {
       // Usamos gameShell para incluir también los controles táctiles.
-      if (
-        !document.fullscreenElement &&
-        gameShell &&
-        gameShell.requestFullscreen
-      ) {
+      if (!document.fullscreenElement && gameShell && gameShell.requestFullscreen) {
         await gameShell.requestFullscreen();
       }
     } catch (error) {
@@ -691,7 +762,7 @@
   // =====================================
 
   function update(dt) {
-    if (!running) return;
+    if (!running || countdownActive) return;
 
     const step = dt / 16.667;
 
@@ -827,10 +898,13 @@
   // =====================================
 
   async function startGame() {
+    if (running) return;
+
+    // Primero se activa pantalla completa y orientación.
     await enterArcadeMode();
 
     playerX = 0;
-    speed = 90;
+    speed = 0;
     distance = 0;
     score = 0;
 
@@ -842,13 +916,18 @@
 
     spawnTimer = 1000;
     traffic = [];
-
-    running = true;
+    keys.left = false;
+    keys.right = false;
 
     overlay.classList.add('hidden');
     crashOverlay.classList.add('hidden');
 
+    // El juego queda pausado mientras aparece la cuenta atrás.
+    running = true;
+    countdownActive = true;
     updateRotatePrompt();
+
+    await playStartCountdown();
   }
 
   // =====================================
