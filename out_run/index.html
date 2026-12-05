@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#111827">
   <title>MYSTERY ROAD — Arcade Racing</title>
   <link rel="stylesheet" href="style.css">
@@ -13,16 +13,13 @@
       <div class="brand">MYSTERY <span>ROAD</span></div>
       <div class="top-label">ARCADE RACING · 1986</div>
     </header>
-
     <section id="game-frame" aria-label="Juego Mystery Road">
       <canvas id="game" aria-label="Carrera de coches"></canvas>
-
       <div class="hud">
         <div class="hud-item"><small>SPEED</small><strong id="speed">000</strong><small>KM/H</small></div>
         <div class="hud-item center"><small>DISTANCE</small><strong id="distance">0000</strong><small>M</small></div>
         <div class="hud-item right"><small>SCORE</small><strong id="score">000000</strong><small>PTS</small></div>
       </div>
-
       <div id="overlay" class="overlay">
         <div class="panel">
           <div class="eyebrow">SEGA-STYLE ARCADE EXPERIENCE</div>
@@ -31,10 +28,9 @@
           <div class="pixel-car">🏎️</div>
           <p class="instructions">ESQUIVA EL TRÁFICO · NO SALGAS DE LA CARRETERA</p>
           <button id="start-button">▶ START ENGINE</button>
-          <p class="controls-hint">PC: ← → / A D &nbsp; · &nbsp; MÓVIL: BOTONES</p>
+          <p class="controls-hint">PC: ← → / A D &nbsp; · &nbsp; MÓVIL: GIRA EL TELÉFONO</p>
         </div>
       </div>
-
       <div id="crash-overlay" class="overlay hidden">
         <div class="panel">
           <div class="eyebrow">RACE OVER</div>
@@ -43,8 +39,14 @@
           <button id="restart-button">↻ TRY AGAIN</button>
         </div>
       </div>
+      <div id="rotate-overlay" class="rotate-overlay hidden">
+        <div class="rotate-panel">
+          <div class="rotate-icon">↻</div>
+          <strong>GIRA EL TELÉFONO</strong>
+          <span>MYSTERY ROAD SE JUEGA EN HORIZONTAL</span>
+        </div>
+      </div>
     </section>
-
     <nav class="touch-controls" aria-label="Controles táctiles">
       <button id="left-button" aria-label="Girar a la izquierda">◀</button>
       <div class="touch-caption">STEER</div>

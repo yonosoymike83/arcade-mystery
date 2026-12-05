@@ -38,6 +38,62 @@
   const crashOverlay = document.getElementById('crash-overlay');
   const finalStats = document.getElementById('final-stats');
 
+  const rotateOverlay = document.getElementById('rotate-overlay');
+  const gameShell = document.getElementById('game-shell');
+
+  // Pantalla completa y orientación horizontal
+  function isMobileDevice() {
+    return window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+  }
+
+  function isPortrait() {
+    return window.matchMedia('(orientation: portrait)').matches;
+  }
+
+  async function enterArcadeMode() {
+    if (!isMobileDevice()) return;
+
+    try {
+      if (!document.fullscreenElement && gameFrame.requestFullscreen) {
+        await gameFrame.requestFullscreen();
+      }
+    } catch (error) {
+      // El navegador puede no permitir pantalla completa.
+    }
+
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape');
+      }
+    } catch (error) {
+      // Si no se puede bloquear, se muestra el aviso de giro.
+    }
+
+    resize();
+    updateRotatePrompt();
+  }
+
+  function updateRotatePrompt() {
+    if (!rotateOverlay) return;
+    const show = isMobileDevice() && isPortrait() && running;
+    rotateOverlay.classList.toggle('hidden', !show);
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    setTimeout(() => {
+      resize();
+      updateRotatePrompt();
+    }, 120);
+  });
+
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      resize();
+      updateRotatePrompt();
+    }, 250);
+  });
+
+
   // =====================================
   // ESTADO DEL JUEGO
   // =====================================
@@ -764,7 +820,7 @@
   // INICIAR PARTIDA
   // =====================================
 
-  function startGame() {
+  async function startGame() {\n    await enterArcadeMode();
     playerX = 0;
     speed = 90;
     distance = 0;
@@ -783,6 +839,7 @@
 
     overlay.classList.add('hidden');
     crashOverlay.classList.add('hidden');
+    updateRotatePrompt();
   }
 
   // =====================================
@@ -798,6 +855,7 @@
       `DISTANCE ${String(Math.floor(distance)).padStart(4, '0')} M · SCORE ${String(score).padStart(6, '0')}`;
 
     crashOverlay.classList.remove('hidden');
+    updateRotatePrompt();
   }
 
   // =====================================
