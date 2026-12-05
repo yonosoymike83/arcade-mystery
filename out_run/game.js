@@ -378,7 +378,7 @@
 
   let spawnTimer = 0;
   let traffic = [];
-  let nextCacheDistance = 25000;
+  let nextCacheDistance = 2500;
 
   let keys = {
     left: false,
@@ -1014,7 +1014,7 @@
     distance +=
       speed / 3.6 * dt / 1000;
 
-    // Una moneda especial por cada hito de 25 km.
+    // Una moneda especial por cada hito de 2.5 km.
     if (distance >= nextCacheDistance) {
       traffic.push({
         z: 0.04,
@@ -1022,7 +1022,7 @@
         speed: 0.45 + Math.random() * 0.25,
         isCache: true
       });
-      nextCacheDistance += 25000;
+      nextCacheDistance += 2500;
     }
 
     score += Math.round(
