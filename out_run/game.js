@@ -1,4 +1,3 @@
-
 (() => {
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -42,10 +41,7 @@
   const rotateOverlay = document.getElementById('rotate-overlay');
   const gameShell = document.getElementById('game-shell');
 
-  // =====================================
-  // CUENTA ATRÁS ARCADE RETRO
-  // =====================================
-
+  // Cuenta atrás de salida
   let countdownActive = false;
   let countdownLayer = null;
   let countdownText = null;
@@ -57,7 +53,6 @@
 
     countdownLayer = document.createElement('div');
     countdownLayer.id = 'start-countdown';
-
     Object.assign(countdownLayer.style, {
       position: 'absolute',
       inset: '0',
@@ -66,74 +61,25 @@
       alignItems: 'center',
       justifyContent: 'center',
       flexDirection: 'column',
-      background: 'rgba(4, 8, 20, 0.28)',
+      background: 'rgba(0, 0, 0, 0.16)',
       pointerEvents: 'none',
-      fontFamily: 'monospace',
+      fontFamily: 'Arial, Helvetica, sans-serif',
       textAlign: 'center'
     });
 
-    const panel = document.createElement('div');
-
-    Object.assign(panel.style, {
-      minWidth: 'min(72vw, 430px)',
-      padding: 'clamp(12px, 2.5vw, 24px) clamp(24px, 5vw, 54px)',
-      boxSizing: 'border-box',
-      background: 'linear-gradient(180deg, rgba(10,15,28,.96), rgba(20,12,24,.96))',
-      border: '3px solid #f6c85f',
-      outline: '2px solid rgba(255,235,170,.45)',
-      outlineOffset: '5px',
-      boxShadow: '0 0 0 8px rgba(0,0,0,.25), 0 0 28px rgba(255,170,65,.35), inset 0 0 22px rgba(255,170,65,.10)',
-      position: 'relative',
-      overflow: 'hidden'
-    });
-
-    // Cabecera
-    const label = document.createElement('div');
-    label.textContent = 'MYSTERY ROAD  •  ARCADE RACE';
-
-    Object.assign(label.style, {
-      color: '#f6c85f',
-      fontSize: 'clamp(10px, 2vw, 16px)',
-      fontWeight: '900',
-      letterSpacing: '0.22em',
-      marginBottom: 'clamp(8px, 1.8vw, 16px)',
-      textShadow: '0 0 8px rgba(255,190,75,.7)'
-    });
-
-    // Número principal
     countdownText = document.createElement('div');
-
     Object.assign(countdownText.style, {
-      color: '#fff0b0',
-      fontSize: 'clamp(82px, 23vw, 190px)',
-      lineHeight: '0.95',
+      color: '#fff4c2',
+      fontSize: 'clamp(76px, 22vw, 190px)',
+      lineHeight: '1',
       fontWeight: '900',
       letterSpacing: '0.04em',
-      fontFamily: 'Impact, "Arial Black", monospace',
       fontStyle: 'italic',
-      WebkitTextStroke: '1px #ffb84d',
-      textShadow: '0 0 5px #fff0b0, 0 0 16px rgba(255,177,65,.9), 4px 5px 0 #9d2929, 7px 9px 0 #401d2b',
+      textShadow: '0 5px 0 #9d2929, 0 9px 24px rgba(0,0,0,.9)',
       transform: 'scale(1)'
     });
 
-    // Pie del panel
-    const footer = document.createElement('div');
-    footer.textContent = 'READY  •  SET  •  GO!';
-
-    Object.assign(footer.style, {
-      color: '#f28b62',
-      fontSize: 'clamp(9px, 1.7vw, 13px)',
-      fontWeight: '900',
-      letterSpacing: '0.3em',
-      marginTop: 'clamp(8px, 1.8vw, 16px)',
-      textShadow: '0 0 8px rgba(242,139,98,.65)'
-    });
-
-    panel.appendChild(label);
-    panel.appendChild(countdownText);
-    panel.appendChild(footer);
-
-    countdownLayer.appendChild(panel);
+    countdownLayer.appendChild(countdownText);
     gameShell.appendChild(countdownLayer);
   }
 
@@ -143,7 +89,6 @@
 
   async function playStartCountdown() {
     createCountdownLayer();
-
     if (!countdownLayer || !countdownText) {
       countdownActive = false;
       speed = 0;
@@ -154,30 +99,16 @@
 
     for (const number of ['3', '2', '1', 'DRIVE!']) {
       countdownText.textContent = number;
-
       countdownText.style.fontSize = number === 'DRIVE!'
-        ? 'clamp(52px, 15vw, 125px)'
-        : 'clamp(82px, 23vw, 190px)';
-
+        ? 'clamp(58px, 16vw, 140px)'
+        : 'clamp(76px, 22vw, 190px)';
       countdownText.animate(
         [
-          {
-            transform: 'scale(1.35)',
-            opacity: 0.25,
-            filter: 'brightness(2)'
-          },
-          {
-            transform: 'scale(1)',
-            opacity: 1,
-            filter: 'brightness(1)'
-          }
+          { transform: 'scale(1.35)', opacity: 0.35 },
+          { transform: 'scale(1)', opacity: 1 }
         ],
-        {
-          duration: 300,
-          easing: 'steps(5, end)'
-        }
+        { duration: 260, easing: 'ease-out' }
       );
-
       await wait(number === 'DRIVE!' ? 650 : 850);
     }
 
@@ -186,10 +117,7 @@
     speed = 0;
   }
 
-  // =====================================
-  // PANTALLA COMPLETA Y ORIENTACIÓN
-  // =====================================
-
+  // Pantalla completa y orientación horizontal
   function isMobileDevice() {
     return window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
   }
@@ -202,11 +130,8 @@
     if (!isMobileDevice()) return;
 
     try {
-      if (
-        !document.fullscreenElement &&
-        gameShell &&
-        gameShell.requestFullscreen
-      ) {
+      // Usamos gameShell para incluir también los controles táctiles.
+      if (!document.fullscreenElement && gameShell && gameShell.requestFullscreen) {
         await gameShell.requestFullscreen();
       }
     } catch (error) {
@@ -438,6 +363,7 @@
       ctx.scale(-1, 1);
     }
 
+    // Mantener proporción del sprite
     const height = size * 1.5;
 
     ctx.drawImage(
@@ -558,6 +484,8 @@
     // =====================================
 
     const treeSpacing = 25;
+
+    // Desplazamiento hacia el jugador
     const treeScroll = (roadPhase * 0.25) % treeSpacing;
 
     for (
@@ -570,15 +498,21 @@
       if (depth < 0.04) continue;
 
       const p = roadPoint(depth);
+
+      // Escala según la perspectiva
       const scale = Math.pow(depth, 1.15);
+
+      // Tamaño de las palmeras
       const treeSize = W * 0.30 * scale;
 
+      // PALMERA IZQUIERDA
       drawTree(
         p.left - treeSize * 0.38,
         p.y,
         treeSize
       );
 
+      // PALMERA DERECHA
       drawTree(
         p.right + treeSize * 0.38,
         p.y,
@@ -646,6 +580,7 @@
   // =====================================
 
   function drawTraffic() {
+    // Dibujar primero los coches lejanos
     traffic.sort((a, b) => a.z - b.z);
 
     const playerSize = getPlayerSize();
@@ -653,11 +588,15 @@
     for (const car of traffic) {
       const p = roadPoint(car.z);
 
+      // Centro real de cada uno de los tres carriles
       const laneX =
         p.left +
         (p.right - p.left) * ((car.lane + 0.5) / 3);
 
+      // Escalado de perspectiva
       const scale = Math.pow(car.z, 1.30);
+
+      // Tamaño relativo al Ferrari
       const w = playerSize.w * 1.05 * scale;
 
       const sprite = trafficSprites[car.spriteIndex];
@@ -673,11 +612,12 @@
         h = w * 0.72;
       }
 
+      // La base del coche coincide con la carretera
       const y = p.y;
 
       ctx.save();
 
-      // SOMBRA
+      // Sombra
       ctx.fillStyle = '#10152266';
 
       ctx.beginPath();
@@ -694,6 +634,7 @@
       ctx.fill();
 
       if (sprite && sprite.complete && sprite.naturalWidth) {
+        // SPRITE DEL COCHE
         ctx.imageSmoothingEnabled = false;
 
         ctx.drawImage(
@@ -704,6 +645,7 @@
           h
         );
       } else {
+        // Mientras carga la imagen
         drawFallbackCar(
           laneX,
           y - h / 2,
@@ -730,6 +672,7 @@
       p.center + playerX * p.half * 0.78;
 
     const { w, h } = getPlayerSize();
+
     const y = H * 0.835;
 
     if (
@@ -897,12 +840,14 @@
     for (const car of traffic) {
       car.z += travel * car.speed;
 
+      // Posición normalizada de los carriles
       const trafficPosition =
         (car.lane - 1) * (2 / 3);
 
       const playerPosition =
         playerX * 0.78;
 
+      // Colisión cuando el coche se aproxima
       if (
         car.z > 0.84 &&
         car.z < 1.02 &&
@@ -971,17 +916,15 @@
 
     spawnTimer = 1000;
     traffic = [];
-
     keys.left = false;
     keys.right = false;
 
     overlay.classList.add('hidden');
     crashOverlay.classList.add('hidden');
 
-    // Pausar el juego durante la cuenta atrás.
+    // El juego queda pausado mientras aparece la cuenta atrás.
     running = true;
     countdownActive = true;
-
     updateRotatePrompt();
 
     await playStartCountdown();
