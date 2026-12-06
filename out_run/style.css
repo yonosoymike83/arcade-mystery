@@ -88,3 +88,19 @@ footer { flex-shrink:0; height:22px; text-align:center; color:#777; font-size:8p
   .instructions { margin:6px 0 10px; } .controls-hint { margin-top:10px; }
 }
 @media (max-height:560px) { .panel { padding:12px; } .pixel-car { margin:4px; } .instructions { margin:6px 0 10px; } }
+#crash-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    display: flex;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box;
+    padding: 16px !important;
+}
+
+#crash-overlay > * {
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
