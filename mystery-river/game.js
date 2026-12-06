@@ -32,7 +32,7 @@ function actorSize(k){
 function boatSeat(k){
  // Two passengers sit side-by-side, with a clear gap between their sprites.
  // The shepherd sits towards the stern; the companion sits towards the bow.
- return k==='shepherd'?[boatX+7,143]:[boatX+34,143];
+ return k==='shepherd'?[boatX+7,143]:[boatX+26,143];
 }
 function actorPosition(k,t){
  if(!crossing)return coords[side[k]][k];
