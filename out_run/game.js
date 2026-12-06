@@ -38,6 +38,19 @@
   const crashOverlay = document.getElementById('crash-overlay');
   const finalStats = document.getElementById('final-stats');
 
+  const startButton =
+    document.getElementById('start-button') ||
+    document.getElementById('start-btn') ||
+    overlay?.querySelector('button');
+
+  const restartButton =
+    document.getElementById('restart-button') ||
+    document.getElementById('restart-btn') ||
+    crashOverlay?.querySelector('button');
+
+  const finalScore = document.getElementById('final-score');
+  const finalDistance = document.getElementById('final-distance');
+
   // Cambia esta línea cuando tengas las coordenadas definitivas.
   const CACHE_COORDINATES = 'COORDENADAS PENDIENTES';
 
@@ -64,17 +77,18 @@
     retroStyle.id = 'mystery-road-retro-type';
 
     retroStyle.textContent = `
+      #game-shell,
+      #game-shell *,
       #cache-overlay,
-      #cache-overlay button,
-      #cache-overlay h1,
-      #cache-overlay h2,
-      #cache-overlay h3,
-      #cache-overlay .eyebrow,
-      #cache-overlay .subtitle,
+      #cache-overlay *,
       #overlay,
+      #overlay *,
       #crash-overlay,
+      #crash-overlay *,
       #rotate-overlay,
-      #start-countdown {
+      #rotate-overlay *,
+      #start-countdown,
+      #start-countdown * {
         font-family: 'Press Start 2P', monospace !important;
       }
 
@@ -729,7 +743,7 @@
     ctx.stroke();
 
     ctx.fillStyle = '#71420e';
-    ctx.font = `900 ${Math.max(5, radius * 0.8)}px Arial`;
+    ctx.font = `${Math.max(5, radius * 0.8)}px 'Press Start 2P', monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('GC', laneX, y);
@@ -925,293 +939,6 @@
       speed: 0.45 + Math.random() * 0.25
     });
   }  // =====================================
-  // COCHE GENÉRICO DE EMERGENCIA
-  // =====================================
-
-  function drawFallbackCar(x, y, w, h, color) {
-    ctx.save();
-
-    ctx.translate(x, y);
-    ctx.scale(w, h);
-
-    // SOMBRA
-    ctx.fillStyle = '#10152266';
-    ctx.beginPath();
-    ctx.ellipse(0, 0.39, 0.53, 0.105, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // RUEDAS
-    ctx.fillStyle = '#15171d';
-    ctx.fillRect(-0.49, -0.02, 0.16, 0.39);
-    ctx.fillRect(0.33, -0.02, 0.16, 0.39);
-
-    // CARROCERÍA
-    ctx.fillStyle = color;
-    ctx.beginPath();
-
-    ctx.moveTo(-0.43, 0.34);
-    ctx.lineTo(-0.48, 0.13);
-    ctx.lineTo(-0.40, -0.20);
-    ctx.lineTo(-0.31, -0.42);
-    ctx.lineTo(0.31, -0.42);
-    ctx.lineTo(0.40, -0.20);
-    ctx.lineTo(0.48, 0.13);
-    ctx.lineTo(0.43, 0.34);
-
-    ctx.closePath();
-    ctx.fill();
-
-    // PARABRISAS
-    ctx.fillStyle = '#1a3347';
-    ctx.fillRect(-0.30, -0.35, 0.60, 0.17);
-
-    // FAROS
-    ctx.fillStyle = '#fff2b0';
-    ctx.fillRect(-0.39, 0.05, 0.15, 0.10);
-    ctx.fillRect(0.24, 0.05, 0.15, 0.10);
-
-    // PARACHOQUES
-    ctx.fillStyle = '#aeb5bd';
-    ctx.fillRect(-0.43, 0.33, 0.86, 0.035);
-
-    ctx.restore();
-  }
-
-  // =====================================
-  // MONEDA GEOCACHING
-  // =====================================
-
-  function drawCacheCoin(cache) {
-    const p = roadPoint(cache.z);
-
-    const laneX =
-      p.left +
-      (p.right - p.left) * ((cache.lane + 0.5) / 3);
-
-    const scale = Math.pow(cache.z, 1.2);
-    const radius = Math.max(5, W * 0.035 * scale);
-    const y = p.y - radius * 0.85;
-
-    ctx.save();
-
-    ctx.shadowColor = '#ffd700';
-    ctx.shadowBlur = 18 * scale + 5;
-
-    ctx.fillStyle = '#ffd84a';
-    ctx.strokeStyle = '#fff8b5';
-    ctx.lineWidth = Math.max(1, radius * 0.18);
-
-    ctx.beginPath();
-    ctx.arc(laneX, y, radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = '#a96713';
-    ctx.lineWidth = Math.max(1, radius * 0.09);
-
-    ctx.beginPath();
-    ctx.arc(laneX, y, radius * 0.72, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = '#71420e';
-    ctx.font = `900 ${Math.max(5, radius * 0.8)}px Arial`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('GC', laneX, y);
-
-    ctx.restore();
-  }
-
-  // =====================================
-  // TRÁFICO CON SPRITES
-  // =====================================
-
-  function drawTraffic() {
-    // Dibujar primero los coches lejanos
-    traffic.sort((a, b) => a.z - b.z);
-
-    const playerSize = getPlayerSize();
-
-    for (const car of traffic) {
-
-      // MONEDA GEOCACHING
-      if (car.isCache) {
-        drawCacheCoin(car);
-        continue;
-      }
-
-      const p = roadPoint(car.z);
-
-      // Centro real de cada uno de los tres carriles
-      const laneX =
-        p.left +
-        (p.right - p.left) * ((car.lane + 0.5) / 3);
-
-      // Escalado de perspectiva
-      const scale = Math.pow(car.z, 1.30);
-
-      // Tamaño relativo al Ferrari
-      const w = playerSize.w * 1.05 * scale;
-
-      const sprite = trafficSprites[car.spriteIndex];
-
-      let h;
-
-      if (sprite && sprite.naturalWidth) {
-        const ratio =
-          sprite.naturalWidth / sprite.naturalHeight;
-
-        h = w / ratio;
-      } else {
-        h = w * 0.72;
-      }
-
-      // La base del coche coincide con la carretera
-      const y = p.y;
-
-      ctx.save();
-
-      // SOMBRA
-      ctx.fillStyle = '#10152266';
-
-      ctx.beginPath();
-      ctx.ellipse(
-        laneX,
-        y - h * 0.035,
-        w * 0.48,
-        h * 0.09,
-        0,
-        0,
-        Math.PI * 2
-      );
-
-      ctx.fill();
-
-      if (sprite && sprite.complete && sprite.naturalWidth) {
-        // SPRITE DEL COCHE
-        ctx.imageSmoothingEnabled = false;
-
-        ctx.drawImage(
-          sprite,
-          laneX - w / 2,
-          y - h,
-          w,
-          h
-        );
-      } else {
-        // Mientras carga la imagen
-        drawFallbackCar(
-          laneX,
-          y - h / 2,
-          w,
-          h,
-          '#2878d0'
-        );
-      }
-
-      ctx.restore();
-    }
-
-    ctx.imageSmoothingEnabled = true;
-  }
-
-  // =====================================
-  // FERRARI DEL JUGADOR
-  // =====================================
-
-  function drawPlayer() {
-    const p = roadPoint(1);
-
-    const x =
-      p.center + playerX * p.half * 0.78;
-
-    const { w, h } = getPlayerSize();
-
-    const y = H * 0.835;
-
-    if (
-      playerSprite.complete &&
-      playerSprite.naturalWidth
-    ) {
-      ctx.save();
-
-      // SOMBRA
-      ctx.fillStyle = '#10152266';
-
-      ctx.beginPath();
-      ctx.ellipse(
-        x,
-        y + h * 0.43,
-        w * 0.43,
-        h * 0.10,
-        0,
-        0,
-        Math.PI * 2
-      );
-
-      ctx.fill();
-
-      // FERRARI
-      ctx.drawImage(
-        playerSprite,
-        x - w / 2,
-        y - h / 2,
-        w,
-        h
-      );
-
-      ctx.restore();
-    } else {
-      drawFallbackCar(
-        x,
-        y,
-        w,
-        h,
-        '#e52d45'
-      );
-    }
-  }
-
-  // =====================================
-  // DIBUJADO GENERAL
-  // =====================================
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-
-    drawBackground();
-    drawRoad();
-    drawTraffic();
-    drawPlayer();
-
-    // SCANLINES RETRO
-    ctx.fillStyle = '#07102012';
-
-    for (let y = 0; y < H; y += 4) {
-      ctx.fillRect(0, y, W, 1);
-    }
-  }
-
-  // =====================================
-  // GENERACIÓN DE TRÁFICO
-  // =====================================
-
-  function spawnTraffic() {
-    const lane = Math.floor(Math.random() * 3);
-
-    const spriteIndex = Math.floor(
-      Math.random() * trafficSprites.length
-    );
-
-    traffic.push({
-      z: 0.04,
-      lane,
-      spriteIndex,
-      speed: 0.45 + Math.random() * 0.25
-    });
-  }
-    // =====================================
   // ACTUALIZACIÓN DEL JUEGO
   // =====================================
 
@@ -1545,7 +1272,7 @@
 // ======================================================
 
 function loop(timestamp) {
-    const dt = Math.min((timestamp - lastTime) / 1000 || 0, 0.05);
+    const dt = Math.min(timestamp - lastTime || 0, 50);
     lastTime = timestamp;
 
     update(dt);
@@ -1570,6 +1297,11 @@ async function startGame() {
     if (running) return;
 
     await enterArcadeMode();
+
+    if (overlay) {
+      overlay.style.display = 'none';
+      overlay.classList.add('hidden');
+    }
 
     playerX = 0;
     speed = 0;
@@ -1619,11 +1351,16 @@ function endGame() {
     speed = 0;
 
     if (finalScore) {
-        finalScore.textContent = Math.floor(score);
+      finalScore.textContent = Math.floor(score);
     }
 
     if (finalDistance) {
-        finalDistance.textContent = Math.floor(distance);
+      finalDistance.textContent = Math.floor(distance);
+    }
+
+    if (finalStats && !finalScore && !finalDistance) {
+      finalStats.textContent =
+        `SCORE: ${Math.floor(score)}   DISTANCE: ${Math.floor(distance)} M`;
     }
 
     if (crashOverlay) {
