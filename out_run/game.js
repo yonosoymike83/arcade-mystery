@@ -59,6 +59,52 @@
   let cacheModalOpen = false;
 
   // =====================================
+  // SONIDO
+  // =====================================
+
+  const sounds = {
+    ignition: new Audio('sounds/ignition.mp3'),
+    countdown: new Audio('sounds/321.mp3'),
+    radio: new Audio('sounds/radio.mp3'),
+    brake: new Audio('sounds/brake.mp3'),
+    crash: new Audio('sounds/crash.mp3')
+  };
+
+  sounds.radio.loop = true;
+  sounds.radio.volume = 0.42;
+  sounds.ignition.volume = 0.75;
+  sounds.countdown.volume = 0.8;
+  sounds.brake.volume = 0.8;
+  sounds.crash.volume = 0.9;
+
+  function playSound(name, restart = true) {
+    const sound = sounds[name];
+    if (!sound) return;
+
+    if (restart) {
+      sound.pause();
+      sound.currentTime = 0;
+    }
+
+    const playback = sound.play();
+    if (playback && typeof playback.catch === 'function') {
+      playback.catch(() => {});
+    }
+  }
+
+  function stopSound(name) {
+    const sound = sounds[name];
+    if (!sound) return;
+    sound.pause();
+    sound.currentTime = 0;
+  }
+
+  function startRadio() {
+    if (sounds.radio.paused) playSound('radio', false);
+  }
+
+
+  // =====================================
   // TIPOGRAFÍA ARCADE UNIFICADA
   // =====================================
 
@@ -221,6 +267,7 @@
     }
 
     countdownLayer.style.display = 'flex';
+    playSound('countdown');
 
     for (const number of ['3', '2', '1', 'DRIVE!']) {
       countdownText.textContent = number;
@@ -247,6 +294,7 @@
     countdownLayer.style.display = 'none';
     countdownActive = false;
     speed = 0;
+    if (running) startRadio();
   }
 
   // =====================================
@@ -328,6 +376,7 @@
   let lastTime = 0;
 
   let playerX = 0;
+  let wasOffRoad = false;
   let speed = 0;
   let distance = 0;
   let score = 0;
@@ -1032,7 +1081,10 @@
     playerX = clamp(playerX, -1.15, 1.15);
 
     // PENALIZACIÓN POR SALIR DE LA CARRETERA
-    if (Math.abs(playerX) > 0.92) {
+    const offRoad = Math.abs(playerX) > 0.92;
+
+    if (offRoad) {
+      if (!wasOffRoad) playSound('brake');
       speed = Math.max(
         75,
         speed - 1.6 * step
@@ -1043,6 +1095,8 @@
         speed + 0.15 * step
       );
     }
+
+    wasOffRoad = offRoad;
 
     // CURVAS
     curveTimer -= dt;
@@ -1119,6 +1173,7 @@
 
           collectCache();
         } else {
+          playSound('crash');
           endGame();
         }
 
@@ -1360,6 +1415,7 @@
     }
 
     cacheModalOpen = true;
+    stopSound('radio');
     cacheOverlay.classList.remove('hidden');
     cacheOverlay.style.setProperty('display', 'flex', 'important');
     cacheOverlay.style.setProperty('visibility', 'visible', 'important');
@@ -1395,6 +1451,12 @@ createCacheOverlay();
 async function startGame() {
     if (running) return;
 
+    stopSound('radio');
+    stopSound('crash');
+    stopSound('brake');
+    playSound('ignition');
+    wasOffRoad = false;
+
     await enterArcadeMode();
 
     if (overlay) {
@@ -1403,6 +1465,7 @@ async function startGame() {
     }
 
     playerX = 0;
+    wasOffRoad = false;
     speed = 0;
     distance = 0;
     score = 0;
@@ -1450,6 +1513,7 @@ function endGame() {
 
     running = false;
     speed = 0;
+    stopSound('radio');
 
     if (finalScore) {
       finalScore.textContent = Math.floor(score);
