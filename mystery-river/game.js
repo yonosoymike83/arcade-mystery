@@ -1,7 +1,10 @@
 const cv=document.getElementById('world'),ctx=cv.getContext('2d'),atlas=new Image();atlas.src='assets/atlas.png';ctx.imageSmoothingEnabled=false;const $=id=>document.getElementById(id);
 const src={shepherd:[0,0],wolf:[144,0],goat:[0,48],cabbage:[144,48],boat:[192,48],dock:[240,48],grass:[0,96],water:[48,96],tree:[96,96],flower:[144,96],rock:[192,96],tuft:[240,96],bush:[0,144],water2:[48,144],rock2:[96,144]};
 let side={shepherd:'A',wolf:'A',goat:'A',cabbage:'A'},who='none',moves=0,busy=false,won=false,boatX=70,boatTarget=70,ride=null,sailing=false,sceneTime=0,attack=null;
-const coords={A:{shepherd:[18,64],wolf:[23,111],goat:[19,164],cabbage:[22,218]},B:{shepherd:[190,64],wolf:[174,111],goat:[177,164],cabbage:[180,218]}};
+const coords={
+ A:{shepherd:[10,55],wolf:[10,115],goat:[10,175],cabbage:[43,230]},
+ B:{shepherd:[185,55],wolf:[185,115],goat:[185,175],cabbage:[158,230]}
+};
 function blit(key,x,y,w=40,h=42,frame=0){
  const [sx,sy]=src[key],step=(key==='shepherd'||key==='wolf'||key==='goat')?frame*48:0;
  ctx.drawImage(atlas,sx+step,sy,48,48,x,y,w,h);
@@ -11,10 +14,12 @@ function render(t){
  sceneTime=t;ctx.clearRect(0,0,240,300);
  // Grass base with varied, non-repeating patches.
  for(let y=0;y<300;y+=24)for(let x=0;x<240;x+=24)tile('grass',x,y,24,24);
- const patches=[[30,85],[48,175],[9,255],[188,105],[208,248],[130,18]];
- patches.forEach(([x,y],i)=>{if(i%2===0)tile('bush',x,y,24,24)});
- // Tufts scattered along the banks
- [[42,43],[64,100],[8,145],[51,202],[30,270],[188,52],[215,151],[197,208],[226,270]].forEach(([x,y])=>tile('tuft',x,y,12,16));
+ // Open clearings around the four characters: no trees, shrubs or stones underneath them.
+ const patches=[[48,88],[4,145],[55,202],[8,278],[190,88],[210,145],[186,202],[205,278]];
+ patches.forEach(([x,y],i)=>{if(i%2===0)tile('bush',x,y,22,20)});
+ // Small grass tufts only along the outer edges and near the river bank.
+ [[4,45],[57,54],[4,118],[66,154],[4,210],[62,278],
+  [192,45],[220,80],[224,154],[194,210],[220,278]].forEach(([x,y])=>tile('tuft',x,y,10,14));
  // River: two water tiles alternate to create a living current.
  for(let y=0;y<300;y+=24)for(let x=88;x<152;x+=24){
    const variant=(Math.floor(t/520)+Math.floor(y/24)+Math.floor(x/24))%2?'water':'water2';
@@ -28,24 +33,45 @@ function render(t){
    ctx.fillStyle=i%2?'#c3f4ff':'#83dfff';ctx.fillRect(xx,yy,7+(i%3)*3,1);
  }
  ctx.restore();
- // Uneven pebble banks and individual stones
- for(let y=8;y<300;y+=25){
-   const offset=(Math.floor(y/25)%2)*4;
-   blit('rock2',76+offset,y,13,16);
-   blit('rock2',151-offset,y+7,13,16);
+ // Uneven pebble banks, placed as a narrow broken line beside the river.
+ for(let y=8;y<300;y+=31){
+   const offset=(Math.floor(y/31)%2)*3;
+   blit('rock2',78+offset,y,10,13);
+   blit('rock2',152-offset,y+11,10,13);
  }
- [[64,104],[183,129],[66,260],[193,266]].forEach(([x,y],i)=>blit(i%2?'rock':'rock2',x,y,18,12));
- // Layered trees and shrubs, with varied sizes.
- [[2,5,39,42],[48,18,42,45],[188,18,42,44],[205,5,36,39],[8,226,40,44],[197,224,40,44]].forEach(([x,y,w,h])=>blit('tree',x,y,w,h));
- [[38,265],[188,82],[10,185],[207,180]].forEach(([x,y])=>blit('bush',x,y,25,22));
- [[47,48],[18,148],[205,65],[54,245],[220,204],[163,270]].forEach(([x,y])=>blit('flower',x,y,11,11));
- // Timber piers, with a little shadow under them.
- ctx.fillStyle='rgba(20,35,45,.28)';ctx.fillRect(64,126,31,64);ctx.fillRect(145,126,31,64);
- blit('dock',65,124,30,66);blit('dock',145,124,30,66);
+ [[57,92],[8,145],[61,205],[193,92],[221,145]].forEach(([x,y],i)=>blit(i%2?'rock':'rock2',x,y,13,10));
+ // Trees stay in the four outer corners, leaving the character clearings unobstructed.
+ [[2,5,39,42],[48,7,37,40],[198,5,38,42],[202,258,36,37],[2,258,36,37]].forEach(([x,y,w,h])=>blit('tree',x,y,w,h));
+ // Shrubs and flowers decorate the margins rather than sitting beneath actors.
+ [[4,220],[210,220]].forEach(([x,y])=>blit('bush',x,y,22,20));
+ [[45,42],[6,154],[226,184],[208,235],[60,276],[170,270]].forEach(([x,y])=>blit('flower',x,y,10,10));
+ // Two substantial timber piers, built from individual planks with visible grain and iron bolts.
+ function pier(x,y,w,h){
+   ctx.fillStyle='rgba(12,27,39,.38)';ctx.fillRect(x+4,y+5,w,h);
+   ctx.fillStyle='#42291f';ctx.fillRect(x,y,w,h);
+   ctx.fillStyle='#70452b';ctx.fillRect(x+1,y+1,4,h-2);ctx.fillRect(x+w-5,y+1,4,h-2);
+   ctx.fillStyle='#d6a36a';ctx.fillRect(x+2,y+2,2,h-4);ctx.fillRect(x+w-4,y+2,2,h-4);
+   const plankH=11;
+   for(let py=y+4;py<y+h-3;py+=plankH){
+     ctx.fillStyle='#a96837';ctx.fillRect(x+5,py,w-10,plankH-1);
+     ctx.fillStyle='#d89a5c';ctx.fillRect(x+6,py+1,w-12,2);
+     ctx.fillStyle='#75472d';ctx.fillRect(x+6,py+plankH-2,w-12,1);
+     ctx.fillStyle='#e7b778';ctx.fillRect(x+10,py+4,Math.max(4,w-21),1);
+     ctx.fillStyle='#49372b';ctx.fillRect(x+7,py+3,2,2);ctx.fillRect(x+w-9,py+3,2,2);
+     ctx.fillStyle='#d9c29a';ctx.fillRect(x+7,py+3,1,1);ctx.fillRect(x+w-9,py+3,1,1);
+   }
+   ctx.fillStyle='#4a2d20';ctx.fillRect(x+1,y+1,w-2,3);ctx.fillRect(x+1,y+h-4,w-2,3);
+   ctx.fillStyle='#d7a66c';ctx.fillRect(x+3,y+2,w-6,1);
+ }
+ pier(65,124,31,66);pier(144,124,31,66);
  // Boat rocks gently and casts a soft shadow.
  const bob=Math.sin(t/300)*1.3;
  ctx.fillStyle='rgba(13,35,51,.25)';ctx.beginPath();ctx.ellipse(boatX+25,174,25,5,0,0,Math.PI*2);ctx.fill();
- blit('boat',boatX,136+bob,52,42);
+ blit('boat',boatX-2,135+bob,56,45);
+ ctx.save();ctx.strokeStyle='#70472c';ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.moveTo(boatX+8,144+bob);ctx.lineTo(boatX+2,151+bob);
+ ctx.moveTo(boatX+43,144+bob);ctx.lineTo(boatX+49,151+bob);ctx.stroke();
+ ctx.restore();
  // Characters. Idle frame stays grounded; walking frames animate only while sailing.
  for(const k of ['shepherd','wolf','goat','cabbage']){
    let x,y,frame=0;
