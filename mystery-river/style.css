@@ -1,1 +1,360 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@700;800;900&display=swap');*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101d2c;color:#203650;font-family:Nunito,Arial}body{display:grid;place-items:center}.game{height:100dvh;width:min(760px,100%);display:flex;flex-direction:column;background:#e8d9a8;overflow:hidden}header{height:48px;flex:none;background:linear-gradient(#244879,#132b53);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 12px;border-bottom:4px solid #0e2344;font:9px 'Press Start 2P';text-shadow:2px 2px #101c34}header span{padding:8px;background:#10264b;border:2px solid #8eadd6;border-radius:8px}header strong{color:#ffe14c;font-size:13px}.scene{position:relative;flex:1;min-height:220px;background:#75bf61;padding:5px;overflow:hidden}canvas{width:100%;height:100%;display:block;image-rendering:pixelated;border:4px solid #284e3b;border-radius:8px;background:#7dc66b}.shore{position:absolute;bottom:12px;background:#fff0c8;border:2px solid #725b3c;padding:5px 7px;border-radius:4px;font:7px 'Press Start 2P';pointer-events:none}.shore.a{left:12px}.shore.b{right:12px}.panel{flex:none;padding:7px;background:#e8d9a9;border-top:4px solid #b49b65;display:grid;gap:6px}.dialogue,.actions{background:#fff8e4;border:4px solid #4d6993;outline:2px solid #b9d1f1;border-radius:9px;padding:8px 10px;box-shadow:inset 0 0 0 2px #dce8f8}.dialogue b,.actions>b{font:8px 'Press Start 2P';color:#294c7d}.dialogue p{font-size:13px;line-height:1.3;margin:7px 0 0;font-weight:900;min-height:28px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.choice,#reset{border:3px solid #657da0;background:linear-gradient(#f3f6ff,#cbd9ef);color:#1b3153;border-radius:6px;padding:7px 4px;font-weight:900;font-size:13px;min-height:38px;box-shadow:inset 0 -3px #8da4c5}.choice.selected{background:linear-gradient(#fff18a,#ffc93d);border-color:#ad7929}.buttons{display:flex;gap:8px;margin-top:8px}#cross{flex:1;border:3px solid #8d2926;border-radius:7px;background:linear-gradient(#ff594c,#d82126);color:white;text-shadow:2px 2px #8c171a;padding:11px;font:9px 'Press Start 2P';box-shadow:0 4px #741d20;min-height:48px}#reset{width:54px;font-size:22px;background:linear-gradient(#5f91d9,#2453a2);color:white;border-color:#15366f}button{touch-action:manipulation;cursor:pointer}button:active{transform:translateY(2px)}footer{height:22px;flex:none;background:#203a56;color:#d7e5ed;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font:6px 'Press Start 2P'}.modal{position:fixed;inset:0;background:#081522bb;display:grid;place-items:center;padding:20px;z-index:30}.hidden{display:none!important}.card{width:min(370px,100%);background:#fff8e4;border:6px solid #4d6993;border-radius:12px;padding:22px;text-align:center}.card #icon{font-size:48px}.card h2{font:12px/1.6 'Press Start 2P'}.card p{font-weight:900;line-height:1.4}.card button{width:100%;padding:13px;border:3px solid #8d2926;border-radius:6px;background:#e83232;color:white;font:9px 'Press Start 2P'}@media(min-width:650px){.game{border-inline:7px solid #263d59}.panel{grid-template-columns:1fr 1fr}.dialogue,.actions{min-height:150px}}@media(max-height:700px){header{height:42px}.panel{padding:5px;gap:4px}.dialogue,.actions{padding:6px 8px}.dialogue p{font-size:12px;min-height:24px}.choice{min-height:32px;padding:4px}#cross{min-height:40px;padding:8px}.scene{min-height:200px}}
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000000;
+  color: #171b12;
+  font-family: 'Press Start 2P', monospace;
+}
+
+body {
+  display: grid;
+  place-items: center;
+}
+
+.game {
+  height: 100dvh;
+  width: min(760px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: #000000;
+  overflow: hidden;
+}
+
+/* CABECERA RPG */
+
+header {
+  height: 52px;
+  flex: none;
+  background: #000000;
+  color: #fff1c9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 12px;
+  border-bottom: 3px solid #174b24;
+  font: 8px 'Press Start 2P';
+  text-shadow: 2px 2px #174b24;
+}
+
+header span {
+  padding: 8px;
+  background: #f7edce;
+  color: #172616;
+  border: 3px solid #245d2b;
+  outline: 1px solid #d5bd71;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px #fff9e6;
+}
+
+header strong {
+  color: #c99e27;
+  font-size: 12px;
+}
+
+/* ESCENARIO */
+
+.scene {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  background: #000000;
+  padding: 7px;
+  overflow: hidden;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  border: 4px solid #174b24;
+  outline: 2px solid #789c42;
+  border-radius: 3px;
+  background: #7dc66b;
+}
+
+/* ETIQUETAS DE LAS ORILLAS */
+
+.shore {
+  position: absolute;
+  bottom: 12px;
+  background: #fff1cf;
+  color: #171b12;
+  border: 3px solid #24552b;
+  outline: 1px solid #d4bd78;
+  padding: 6px 8px;
+  border-radius: 2px;
+  font: 7px 'Press Start 2P';
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px #fff9e8;
+}
+
+.shore.a {
+  left: 12px;
+}
+
+.shore.b {
+  right: 12px;
+}
+
+/* ZONA INFERIOR */
+
+.panel {
+  flex: none;
+  padding: 8px;
+  background: #000000;
+  border-top: 4px solid #24552b;
+  display: grid;
+  gap: 7px;
+}
+
+/* PANELES CREMA */
+
+.dialogue,
+.actions {
+  position: relative;
+  background: #fff1cf;
+  color: #171b12;
+  border: 4px solid #24582c;
+  outline: 1px solid #a6a85b;
+  border-radius: 3px;
+  padding: 10px 12px;
+  box-shadow:
+    inset 0 0 0 2px #fff9e8,
+    inset 0 0 0 4px #d8c895,
+    3px 3px 0 #07190b;
+}
+
+.dialogue b,
+.actions > b {
+  font: 8px 'Press Start 2P';
+  color: #28552c;
+}
+
+.dialogue p {
+  font: 8px/1.9 'Press Start 2P';
+  margin: 9px 0 0;
+  min-height: 30px;
+  color: #24251b;
+}
+
+/* SELECCIÓN DE PERSONAJES */
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.choice,
+#reset {
+  border: 3px solid #315d32;
+  background: #fff2d5;
+  color: #24251b;
+  border-radius: 3px;
+  padding: 9px 4px;
+  font: 8px 'Press Start 2P';
+  min-height: 43px;
+  box-shadow:
+    inset 0 0 0 2px #fff9e9,
+    inset 0 -3px 0 #d5c69a,
+    2px 2px 0 #162d16;
+}
+
+.choice.selected {
+  background: #ffdc61;
+  border-color: #9b7420;
+  box-shadow:
+    inset 0 0 0 2px #fff4b1,
+    inset 0 -3px 0 #d9a72c,
+    2px 2px 0 #392c0c;
+}
+
+/* BOTONES PRINCIPALES */
+
+.buttons {
+  display: flex;
+  gap: 9px;
+  margin-top: 9px;
+}
+
+#cross {
+  flex: 1;
+  border: 4px solid #53211e;
+  border-radius: 3px;
+  background: #982f32;
+  color: #fff2d0;
+  text-shadow: 2px 2px #481b1b;
+  padding: 12px 8px;
+  font: 9px 'Press Start 2P';
+  box-shadow:
+    inset 0 0 0 2px #e3b65b,
+    inset 0 0 0 4px #a84b3e,
+    0 4px #311514;
+  min-height: 51px;
+}
+
+#reset {
+  width: 54px;
+  font-size: 19px;
+  background: #174b27;
+  color: #fff1ce;
+  border-color: #a4a65c;
+  box-shadow:
+    inset 0 0 0 2px #d5c77e,
+    inset 0 -3px 0 #0c3018,
+    2px 2px 0 #07190b;
+}
+
+/* INTERACCIÓN */
+
+button {
+  touch-action: manipulation;
+  cursor: pointer;
+  font-family: 'Press Start 2P', monospace;
+}
+
+button:active {
+  transform: translateY(2px);
+  filter: brightness(.9);
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+/* PIE DE PÁGINA */
+
+footer {
+  height: 24px;
+  flex: none;
+  background: #000000;
+  color: #e7dfbd;
+  border-top: 2px solid #174b24;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 10px;
+  font: 6px 'Press Start 2P';
+}
+
+/* VENTANA DE RESULTADO */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.85);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 30;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.card {
+  width: min(370px, 100%);
+  background: #fff1cf;
+  color: #171b12;
+  border: 5px solid #24582c;
+  outline: 2px solid #c5a94f;
+  border-radius: 3px;
+  padding: 22px;
+  text-align: center;
+  box-shadow:
+    inset 0 0 0 3px #fff9e8,
+    5px 5px 0 #07190b;
+}
+
+.card #icon {
+  font-size: 42px;
+}
+
+.card h2 {
+  font: 10px/1.8 'Press Start 2P';
+  color: #28552c;
+}
+
+.card p {
+  font: 8px/1.9 'Press Start 2P';
+}
+
+.card button {
+  width: 100%;
+  padding: 14px 8px;
+  border: 3px solid #53211e;
+  border-radius: 2px;
+  background: #982f32;
+  color: #fff2d0;
+  font: 8px 'Press Start 2P';
+  box-shadow: inset 0 0 0 2px #d7b45b;
+}
+
+/* PANTALLAS GRANDES */
+
+@media(min-width:650px) {
+  .game {
+    border-inline: 5px solid #174b24;
+  }
+
+  .panel {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dialogue,
+  .actions {
+    min-height: 150px;
+  }
+}
+
+/* MÓVILES Y PANTALLAS BAJAS */
+
+@media(max-height:700px) {
+  header {
+    height: 42px;
+  }
+
+  .panel {
+    padding: 5px;
+    gap: 4px;
+  }
+
+  .dialogue,
+  .actions {
+    padding: 6px 8px;
+  }
+
+  .dialogue p {
+    font-size: 7px;
+    min-height: 24px;
+  }
+
+  .choice {
+    min-height: 34px;
+    padding: 5px 3px;
+    font-size: 7px;
+  }
+
+  #cross {
+    min-height: 42px;
+    padding: 8px;
+    font-size: 8px;
+  }
+
+  .scene {
+    min-height: 200px;
+  }
+}
