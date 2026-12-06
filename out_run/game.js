@@ -120,6 +120,18 @@
         line-height: 1.8 !important;
       }
 
+      #cache-overlay .woodcoin-mark {
+        font-family: 'Press Start 2P', monospace;
+        font-size: clamp(20px, 4vw, 32px);
+        letter-spacing: 1px;
+      }
+
+      #cache-overlay .woodcoin-caption {
+        font-family: 'Press Start 2P', monospace;
+        font-size: clamp(5px, 1vw, 7px);
+        letter-spacing: 1px;
+      }
+
       #start-countdown > div {
         font-family: 'Press Start 2P', monospace !important;
         font-style: normal !important;
@@ -722,31 +734,74 @@
 
     ctx.save();
 
-    ctx.shadowColor = '#ffd700';
-    ctx.shadowBlur = 18 * scale + 5;
+    // Woodcoin de madera: canto oscuro, veta natural y grabado quemado.
+    ctx.shadowColor = '#1b1008';
+    ctx.shadowBlur = 10 * scale + 3;
+    ctx.shadowOffsetY = Math.max(1, radius * 0.12);
 
-    ctx.fillStyle = '#ffd84a';
-    ctx.strokeStyle = '#fff8b5';
-    ctx.lineWidth = Math.max(1, radius * 0.18);
+    const wood = ctx.createRadialGradient(
+      laneX - radius * 0.32, y - radius * 0.38, radius * 0.08,
+      laneX, y, radius * 1.08
+    );
+    wood.addColorStop(0, '#e5bd7b');
+    wood.addColorStop(0.55, '#bd8548');
+    wood.addColorStop(1, '#704323');
 
+    ctx.fillStyle = wood;
     ctx.beginPath();
     ctx.arc(laneX, y, radius, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
 
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = '#a96713';
-    ctx.lineWidth = Math.max(1, radius * 0.09);
-
-    ctx.beginPath();
-    ctx.arc(laneX, y, radius * 0.72, 0, Math.PI * 2);
+    ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = '#4b2b18';
+    ctx.lineWidth = Math.max(1, radius * 0.15);
     ctx.stroke();
 
-    ctx.fillStyle = '#71420e';
-    ctx.font = `${Math.max(5, radius * 0.8)}px 'Press Start 2P', monospace`;
+    // Anillos concéntricos grabados en la madera.
+    ctx.strokeStyle = 'rgba(77, 42, 20, 0.82)';
+    ctx.lineWidth = Math.max(0.7, radius * 0.045);
+    ctx.beginPath();
+    ctx.arc(laneX, y, radius * 0.82, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(244, 207, 145, 0.65)';
+    ctx.beginPath();
+    ctx.arc(laneX, y, radius * 0.73, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Vetas curvas, recortadas dentro del círculo.
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(laneX, y, radius * 0.68, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(75, 39, 19, 0.32)';
+    ctx.lineWidth = Math.max(0.6, radius * 0.035);
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.ellipse(
+        laneX + i * radius * 0.12,
+        y + i * radius * 0.08,
+        radius * (0.38 + Math.abs(i) * 0.08),
+        radius * (0.13 + Math.abs(i) * 0.025),
+        -0.35,
+        0.15,
+        Math.PI * 1.8
+      );
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Sello central estilo woodcoin de geocaching.
+    ctx.fillStyle = '#4a2917';
+    ctx.font = `bold ${Math.max(5, radius * 0.52)}px 'Press Start 2P', monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('GC', laneX, y);
+
+    if (radius > 15) {
+      ctx.font = `bold ${Math.max(3, radius * 0.105)}px monospace`;
+      ctx.fillText('GEOCACHING', laneX, y + radius * 0.48);
+    }
 
     ctx.restore();
   }
@@ -1108,9 +1163,9 @@
       maxHeight: 'calc(100dvh - 16px)',
       overflowY: 'auto',
       padding: '20px',
-      background: '#101827',
-      border: '3px solid #ffd84a',
-      boxShadow: '0 0 25px rgba(255,216,74,0.35)',
+      background: 'linear-gradient(160deg, #1a1b1b, #101827 62%, #24180f)',
+      border: '3px solid #a97845',
+      boxShadow: '0 0 25px rgba(177,126,72,0.32), inset 0 0 0 2px rgba(222,181,125,.12)',
       color: '#fff4c2',
       textAlign: 'center'
     });
@@ -1120,7 +1175,7 @@
     eyebrow.textContent = 'MYSTERY ROAD · BONUS';
 
     Object.assign(eyebrow.style, {
-      color: '#ffd84a',
+      color: '#d6a66e',
       fontSize: '9px',
       lineHeight: '1.8',
       marginBottom: '18px'
@@ -1130,7 +1185,7 @@
     title.textContent = 'GEOCACHE FOUND!';
 
     Object.assign(title.style, {
-      color: '#ffd84a',
+      color: '#e0b47c',
       fontFamily: "'Press Start 2P', monospace",
       fontSize: 'clamp(13px, 2.8vw, 22px)',
       lineHeight: '1.65',
@@ -1149,21 +1204,27 @@
     });
 
     const coin = document.createElement('div');
-    coin.textContent = 'GC';
+    coin.className = 'woodcoin-large';
+    coin.innerHTML = '<span class="woodcoin-mark">GC</span><span class="woodcoin-caption">GEOCACHING</span>';
 
     Object.assign(coin.style, {
-      width: '76px',
-      height: '76px',
-      margin: '0 auto 20px',
+      width: 'clamp(104px, 19vw, 142px)',
+      height: 'clamp(104px, 19vw, 142px)',
+      margin: '0 auto 18px',
       borderRadius: '50%',
       display: 'flex',
+      flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center',
-      background: 'linear-gradient(145deg, #fff2a1, #d99b18)',
-      border: '4px solid #fff4bd',
-      boxShadow: '0 0 24px #ffd84a',
-      color: '#71420e',
-      fontSize: '20px'
+      gap: '5px',
+      background: `radial-gradient(circle at 32% 25%, #e8c58e 0%, #c18b51 48%, #87532d 78%, #59351f 100%), repeating-radial-gradient(ellipse at 40% 45%, transparent 0 7px, rgba(72,39,20,.20) 8px 9px)`,
+      border: '7px solid #5b351f',
+      outline: '2px solid #d5a66c',
+      boxShadow: 'inset 0 0 0 3px rgba(245,211,157,.55), inset 0 0 18px rgba(55,28,12,.55), 0 8px 16px rgba(0,0,0,.55)',
+      color: '#4b2b19',
+      textShadow: '1px 2px 1px rgba(239,207,158,.55), -1px -1px 1px rgba(50,25,12,.35)',
+      position: 'relative',
+      overflow: 'hidden'
     });
 
     const coordinateLabel = document.createElement('div');
@@ -1182,12 +1243,14 @@
     Object.assign(coordinates.style, {
       padding: '14px 8px',
       marginBottom: '18px',
-      background: '#080f1c',
-      border: '1px solid #53e6ef',
-      color: '#fff',
+      background: 'linear-gradient(145deg, #d8b27b, #b9824b 52%, #8a5833)',
+      border: '3px solid #59351f',
+      boxShadow: 'inset 0 0 0 2px rgba(246,218,170,.45), inset 0 3px 12px rgba(65,35,17,.28), 0 4px 0 #422817',
+      color: '#422817',
       fontFamily: "'Press Start 2P', monospace",
       fontSize: 'clamp(8px, 1.7vw, 12px)',
       lineHeight: '1.8',
+      textShadow: '1px 1px 0 rgba(244,218,177,.55)',
       overflowWrap: 'anywhere'
     });
 
@@ -1234,8 +1297,8 @@
     Object.assign(continueButton.style, {
       padding: '12px 14px',
       border: '2px solid #ffd84a',
-      background: '#665019',
-      color: '#fff4c2',
+      background: 'linear-gradient(145deg, #9b693d, #59351f)',
+      color: '#f4dfbd',
       cursor: 'pointer',
       fontFamily: "'Press Start 2P', monospace",
       fontSize: '9px'
