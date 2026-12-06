@@ -1,1 +1,74 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18324d"><title>Mystery River</title><link rel="stylesheet" href="style.css"></head><body><main class="game"><header><b>◉ MYSTERY CACHE</b><span>MOVIMIENTOS <strong id="moves">0</strong></span></header><section class="scene"><canvas id="world" width="240" height="300"></canvas><div class="shore a">ORILLA A</div><div class="shore b">ORILLA B</div></section><section class="panel"><div class="dialogue"><b id="speaker">DIARIO DEL VIAJERO</b><p id="message">El pastor debe llevar a todos a la otra orilla. La barca solo puede transportar al pastor y a un acompañante.</p></div><div class="actions"><b>¿QUIÉN VIAJA EN LA BARCA?</b><div class="choices"><button class="choice selected" data-who="none">Solo el pastor</button><button class="choice" data-who="wolf">🐺 Lobo</button><button class="choice" data-who="goat">🐐 Cabra</button><button class="choice" data-who="cabbage">🥬 Lechuga</button></div><div class="buttons"><button id="cross">CRUZAR EL RÍO ➜</button><button id="reset">↻</button></div></div></section><footer><span>MYSTERY ARCADE</span><span id="status">ENCUENTRA LA SOLUCIÓN</span></footer></main><div class="modal hidden" id="modal"><div class="card"><div id="icon">⚠️</div><h2 id="title"></h2><p id="detail"></p><button id="again">REINTENTAR</button></div></div><script src="game.js"></script></body></html>
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <title>Mystery River</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="game">
+
+    <header>
+      <b>◉ MYSTERY CACHE</b>
+      <span>MOVIMIENTOS <strong id="moves">0</strong></span>
+    </header>
+
+    <section class="scene">
+      <canvas id="world" width="240" height="300"></canvas>
+      <div class="shore a">ORILLA A</div>
+      <div class="shore b">ORILLA B</div>
+    </section>
+
+    <section class="panel">
+
+      <div class="dialogue">
+        <b id="speaker">DIARIO DEL VIAJERO</b>
+        <p id="message">
+          El pastor debe llevar a todos a la otra orilla.
+          La barca solo puede transportar al pastor y a un acompañante.
+        </p>
+      </div>
+
+      <div class="actions">
+        <b>¿QUIÉN VIAJA EN LA BARCA?</b>
+
+        <div class="choices">
+          <button class="choice selected" data-who="none">Solo el pastor</button>
+          <button class="choice" data-who="wolf">🐺 Lobo</button>
+          <button class="choice" data-who="goat">🐐 Cabra</button>
+          <button class="choice" data-who="cabbage">🥬 Lechuga</button>
+        </div>
+
+        <div class="buttons">
+          <button id="cross">CRUZAR EL RÍO ➜</button>
+          <button id="reset">↻</button>
+        </div>
+      </div>
+
+    </section>
+
+    <footer>
+      <span>MYSTERY ARCADE</span>
+      <span id="status">ENCUENTRA LA SOLUCIÓN</span>
+    </footer>
+
+  </main>
+
+  <div class="modal hidden" id="modal">
+    <div class="card">
+      <div id="icon">⚠️</div>
+      <h2 id="title"></h2>
+      <p id="detail"></p>
+      <button id="again">REINTENTAR</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+
+</body>
+</html>
