@@ -1021,7 +1021,7 @@
     if (distance >= nextCacheDistance) {
       traffic.push({
         z: 0.08,
-        lane: 1,
+        lane: Math.floor(Math.random() * 3),
         speed: 0.8,
         isCache: true
       });
