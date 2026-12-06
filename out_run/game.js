@@ -1261,12 +1261,30 @@
 
   function collectCache() {
     if (!cacheOverlay) {
-      createCacheOverlay();
+        createCacheOverlay();
     }
 
     cacheModalOpen = true;
-    cacheOverlay.style.display = 'flex';
-  }
+
+    // Asegurar que la ventana está dentro del documento
+    if (!cacheOverlay.isConnected) {
+        document.body.appendChild(cacheOverlay);
+    }
+
+    // Eliminar posibles restricciones de visibilidad
+    cacheOverlay.classList.remove('hidden');
+
+    // Forzar visualización por encima de todos los elementos
+    cacheOverlay.style.setProperty('display', 'flex', 'important');
+    cacheOverlay.style.setProperty('visibility', 'visible', 'important');
+    cacheOverlay.style.setProperty('opacity', '1', 'important');
+    cacheOverlay.style.setProperty('z-index', '999999', 'important');
+
+    // Reiniciar el botón de copiar
+    if (cacheCopyButton) {
+        cacheCopyButton.textContent = 'COPIAR';
+    }
+}
   // ======================================================
 // BUCLE PRINCIPAL
 // ======================================================
