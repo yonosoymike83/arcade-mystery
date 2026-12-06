@@ -1328,7 +1328,8 @@ async function startGame() {
     }
 
     if (crashOverlay) {
-        crashOverlay.style.display = 'none';
+      crashOverlay.classList.add('hidden');
+      crashOverlay.style.display = 'none';
     }
 
     running = true;
@@ -1364,7 +1365,9 @@ function endGame() {
     }
 
     if (crashOverlay) {
-        crashOverlay.style.display = 'flex';
+      // Quitar hidden aunque la hoja CSS use display:none !important.
+      crashOverlay.classList.remove('hidden');
+      crashOverlay.style.display = 'flex';
     }
 
     updateRotatePrompt();
