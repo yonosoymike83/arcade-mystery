@@ -1,5 +1,4 @@
-
-const cv=document.getElementById('world'),ctx=cv.getContext('2d'),atlas=new Image();atlas.src='assets/atlas.png';ctx.imageSmoothingEnabled=false;const $=id=>document.getElementById(id);
+const cv=document.getElementById('world'),ctx=cv.getContext('2d'),atlas=new Image();atlas.src='assets/atlas.png';ctx.imageSmoothingEnabled=false;const ATLAS_SCALE=4;const $=id=>document.getElementById(id);
 
 const src={shepherd:[0,0],wolf:[144,0],goat:[0,48],cabbage:[144,48],boat:[192,48],dock:[240,48],grass:[0,96],water:[48,96],tree:[96,96],flower:[144,96],rock:[192,96],tuft:[240,96],bush:[0,144],water2:[48,144],rock2:[96,144]};
 let side={shepherd:'A',wolf:'A',goat:'A',cabbage:'A'},who='none',moves=0,busy=false,won=false;
@@ -12,26 +11,33 @@ const coords={
 
 function blit(key,x,y,w=40,h=42,frame=0){
  const [sx,sy]=src[key],step=(key==='shepherd'||key==='wolf'||key==='goat')?frame*48:0;
- ctx.drawImage(atlas,sx+step,sy,48,48,x,y,w,h);
+ const s=ATLAS_SCALE;
+ ctx.drawImage(atlas,(sx+step)*s,sy*s,48*s,48*s,x,y,w,h);
 }
 function tile(key,x,y,w=24,h=24){
- const [sx,sy]=src[key];
- ctx.drawImage(atlas,sx,sy,48,48,x,y,w,h);
+ const [sx,sy]=src[key],s=ATLAS_SCALE;
+ ctx.drawImage(atlas,sx*s,sy*s,48*s,48*s,x,y,w,h);
 }
 function clamp01(v){return Math.max(0,Math.min(1,v))}
 function smooth(v){v=clamp01(v);return v*v*(3-2*v)}
 function lerp(a,b,p){return a+(b-a)*p}
 
 function actorSize(k){
+ if(crossing&&(k==='shepherd'||k===crossing.passenger))return [23,27];
+ if(k==='shepherd')return [29,35];
+ if(k==='wolf')return [30,33];
  if(k==='cabbage')return [22,22];
  return [25,30];
 }
 function boatSeat(k){
- return k==='shepherd'?[boatX+5,143]:[boatX+29,143];
+ // Two passengers sit side-by-side, with a clear gap between their sprites.
+ // The shepherd sits towards the stern; the companion sits towards the bow.
+ return k==='shepherd'?[boatX+7,143]:[boatX+34,143];
 }
 function actorPosition(k,t){
  if(!crossing)return coords[side[k]][k];
  const c=crossing;
+ const [bw,bh]=actorSize(k);
  const seat=boatSeat(k);
  const inBoat=(k==='shepherd'||k===c.passenger);
  if(!inBoat)return coords[side[k]][k];
@@ -94,6 +100,7 @@ function drawBoat(t){
  ctx.fillStyle='rgba(13,35,51,.25)';
  ctx.beginPath();ctx.ellipse(0,19,25,4,0,0,Math.PI*2);ctx.fill();
  blit('boat',-28,-23,56,45);
+ // Soft highlight on the gunwale to make the boat read as a single vessel.
  ctx.globalAlpha=.28;ctx.strokeStyle='#f7d49b';ctx.lineWidth=1;
  ctx.beginPath();ctx.moveTo(-20,-14);ctx.quadraticCurveTo(0,-23,20,-14);ctx.stroke();
  ctx.restore();
@@ -102,11 +109,13 @@ function render(t){
  sceneTime=t;updateCrossing(t);
  ctx.clearRect(0,0,240,300);
 
+ // Grass base with varied, non-repeating patches.
  for(let y=0;y<300;y+=24)for(let x=0;x<240;x+=24)tile('grass',x,y,24,24);
  const patches=[[48,88],[4,145],[55,202],[8,278],[190,88],[210,145],[186,202],[205,278]];
  patches.forEach(([x,y],i)=>{if(i%2===0)tile('bush',x,y,22,20)});
  [[4,45],[57,54],[4,118],[66,154],[4,210],[62,278],[192,45],[220,80],[224,154],[194,210],[220,278]].forEach(([x,y])=>tile('tuft',x,y,10,14));
 
+ // River animation.
  for(let y=0;y<300;y+=24)for(let x=88;x<152;x+=24){
    const variant=(Math.floor(t/520)+Math.floor(y/24)+Math.floor(x/24))%2?'water':'water2';
    tile(variant,x,y,24,24);
@@ -118,6 +127,7 @@ function render(t){
  }
  ctx.restore();
 
+ // Pebble banks and scenery.
  for(let y=8;y<300;y+=31){
    const offset=(Math.floor(y/31)%2)*3;
    blit('rock2',78+offset,y,10,13);
@@ -128,6 +138,7 @@ function render(t){
  [[4,220],[210,220]].forEach(([x,y])=>blit('bush',x,y,22,20));
  [[45,42],[6,154],[226,184],[208,235],[60,276],[170,270]].forEach(([x,y])=>blit('flower',x,y,10,10));
 
+ // Wooden piers.
  function pier(x,y,w,h){
    ctx.fillStyle='rgba(12,27,39,.38)';ctx.fillRect(x+4,y+5,w,h);
    ctx.fillStyle='#42291f';ctx.fillRect(x,y,w,h);
@@ -147,9 +158,10 @@ function render(t){
  }
  pier(65,124,31,66);pier(144,124,31,66);
 
- // La barca se dibuja antes que sus pasajeros.
+ // Boat is drawn before its passengers so they appear seated inside it.
  drawBoat(t);
 
+ // Characters: on the shore normally, or carefully arranged inside the boat.
  for(const k of ['shepherd','wolf','goat','cabbage']){
    let [x,y]=actorPosition(k,t),frame=0;
    const [w,h]=actorSize(k);
@@ -161,7 +173,9 @@ function render(t){
    blit(k,x,y,w,h,frame);
  }
 
+ // Small water ripples around the hull during the crossing.
  if(crossing&&crossing.phase==='sailing'){
+   const p=clamp01((t-crossing.phaseStart)/crossing.duration);
    ctx.save();ctx.globalAlpha=.35;
    for(let i=0;i<4;i++){
      const sideX=boatX+(i%2?53:-3);
@@ -172,6 +186,7 @@ function render(t){
    ctx.restore();
  }
 
+ // Attack effects.
  if(attack){
    const target=attack==='wolf'?[coords[side.goat].goat[0]+22,coords[side.goat].goat[1]+4]:[coords[side.cabbage].cabbage[0]+18,coords[side.cabbage].cabbage[1]+8];
    ctx.font='bold 14px monospace';ctx.fillStyle='#fff4a8';
@@ -224,6 +239,7 @@ function cross(){
  busy=true;$('cross').disabled=true;
  const passenger=who;
  msg('¡EN MARCHA!',passenger==='none'?'El pastor sube a la barca.':`El pastor ayuda a subir a ${passenger==='wolf'?'el lobo':passenger==='goat'?'la cabra':'la lechuga'}.`);
+ // Start/end boat positions align with the two piers. The boat stays within the river corridor.
  const startX=from==='A'?70:118;
  const endX=to==='A'?70:118;
  boatX=startX;
