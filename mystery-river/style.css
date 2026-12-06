@@ -358,3 +358,14 @@ footer {
     min-height: 200px;
   }
 }
+header span {
+  font-size: 7px;
+  text-shadow: none;
+  color: #28552c;
+  white-space: nowrap;
+}
+
+header span strong {
+  text-shadow: none;
+  color: #c99e27;
+}
