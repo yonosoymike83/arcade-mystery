@@ -93,43 +93,55 @@
       }
 
       #cache-overlay .eyebrow {
-        font-size: clamp(7px, 1.5vw, 10px) !important;
+        font-size: clamp(7px, 1.5vw, 9px) !important;
         line-height: 1.8 !important;
+        letter-spacing: 1px !important;
+        color: #ffe66d !important;
+        margin-bottom: 8px !important;
       }
-
       #cache-overlay h2 {
         font-family: 'Press Start 2P', monospace !important;
-        font-size: clamp(13px, 2.8vw, 22px) !important;
-        line-height: 1.65 !important;
+        font-size: clamp(13px, 3vw, 21px) !important;
+        line-height: 1.5 !important;
+        color: #ffffff !important;
+        text-shadow: 3px 3px #e83f88 !important;
+        margin: 0 0 8px !important;
       }
-
       #cache-overlay .subtitle {
-        font-size: clamp(7px, 1.5vw, 10px) !important;
-        line-height: 1.8 !important;
+        font-size: clamp(7px, 1.5vw, 9px) !important;
+        line-height: 1.7 !important;
+        color: #d8e6f5 !important;
+        margin: 0 0 10px !important;
       }
-
       #cache-overlay #cache-coordinate {
         font-family: 'Press Start 2P', monospace !important;
-        font-size: clamp(8px, 1.7vw, 12px) !important;
-        line-height: 1.8 !important;
+        font-size: clamp(7px, 1.55vw, 10px) !important;
+        line-height: 1.7 !important;
       }
-
       #cache-overlay button {
         font-family: 'Press Start 2P', monospace !important;
-        font-size: clamp(7px, 1.35vw, 10px) !important;
-        line-height: 1.8 !important;
+        font-size: clamp(6px, 1.35vw, 9px) !important;
+        line-height: 1.7 !important;
+        width: 100% !important;
+        min-height: 40px !important;
+        padding: 9px 10px !important;
+        white-space: normal !important;
       }
-
       #cache-overlay .woodcoin-mark {
         font-family: 'Press Start 2P', monospace;
-        font-size: clamp(20px, 4vw, 32px);
+        font-size: clamp(18px, 4vw, 28px);
         letter-spacing: 1px;
       }
-
       #cache-overlay .woodcoin-caption {
         font-family: 'Press Start 2P', monospace;
         font-size: clamp(5px, 1vw, 7px);
         letter-spacing: 1px;
+      }
+      @media (max-height: 620px) {
+        #cache-overlay .cache-panel { padding: 10px 14px !important; }
+        #cache-overlay .woodcoin-large {
+          width: 82px !important; height: 82px !important; margin-bottom: 8px !important;
+        }
       }
 
       #start-countdown > div {
@@ -1150,23 +1162,24 @@
       alignItems: 'center',
       justifyContent: 'center',
       padding: '8px',
-      background: 'rgba(0,0,0,0.82)',
+      background: '#071020b8',
       overflowY: 'auto',
       fontFamily: "'Press Start 2P', monospace"
     });
 
     const panel = document.createElement('div');
+    panel.className = 'cache-panel';
 
     Object.assign(panel.style, {
       boxSizing: 'border-box',
-      width: 'min(92vw, 560px)',
-      maxHeight: 'calc(100dvh - 16px)',
+      width: 'min(440px, 94%)',
+      maxHeight: 'calc(100% - 12px)',
       overflowY: 'auto',
-      padding: '20px',
-      background: 'linear-gradient(160deg, #1a1b1b, #101827 62%, #24180f)',
-      border: '3px solid #a97845',
-      boxShadow: '0 0 25px rgba(177,126,72,0.32), inset 0 0 0 2px rgba(222,181,125,.12)',
-      color: '#fff4c2',
+      padding: 'clamp(10px, 2vh, 18px)',
+      background: 'linear-gradient(180deg, #172746f2, #10182df5)',
+      border: '2px solid #35e7f2',
+      boxShadow: '8px 8px 0 #071020',
+      color: '#ffffff',
       textAlign: 'center'
     });
 
@@ -1175,21 +1188,21 @@
     eyebrow.textContent = 'MYSTERY ROAD · BONUS';
 
     Object.assign(eyebrow.style, {
-      color: '#d6a66e',
+      color: '#ffe66d',
       fontSize: '9px',
       lineHeight: '1.8',
-      marginBottom: '18px'
+      marginBottom: '8px'
     });
 
     const title = document.createElement('h2');
     title.textContent = 'GEOCACHE FOUND!';
 
     Object.assign(title.style, {
-      color: '#e0b47c',
+      color: '#ffffff',
       fontFamily: "'Press Start 2P', monospace",
       fontSize: 'clamp(13px, 2.8vw, 22px)',
       lineHeight: '1.65',
-      margin: '0 0 16px'
+      margin: '0 0 8px'
     });
 
     const subtitle = document.createElement('p');
@@ -1197,7 +1210,7 @@
     subtitle.textContent = 'HAS ENCONTRADO UNA MONEDA SECRETA';
 
     Object.assign(subtitle.style, {
-      color: '#d9e4f5',
+      color: '#d8e6f5',
       fontSize: '9px',
       lineHeight: '1.8',
       margin: '0 0 20px'
@@ -1208,9 +1221,10 @@
     coin.innerHTML = '<span class="woodcoin-mark">GC</span><span class="woodcoin-caption">GEOCACHING</span>';
 
     Object.assign(coin.style, {
-      width: 'clamp(104px, 19vw, 142px)',
-      height: 'clamp(104px, 19vw, 142px)',
-      margin: '0 auto 18px',
+      width: 'clamp(88px, 16vw, 112px)',
+      height: 'clamp(88px, 16vw, 112px)',
+      flex: '0 0 auto',
+      margin: '0 auto 10px',
       borderRadius: '50%',
       display: 'flex',
       flexDirection: 'column',
@@ -1231,9 +1245,9 @@
     coordinateLabel.textContent = 'COORDENADAS';
 
     Object.assign(coordinateLabel.style, {
-      color: '#53e6ef',
+      color: '#ffe66d',
       fontSize: '9px',
-      marginBottom: '12px'
+      marginBottom: '7px'
     });
 
     const coordinates = document.createElement('div');
@@ -1241,12 +1255,12 @@
     coordinates.textContent = CACHE_COORDINATES;
 
     Object.assign(coordinates.style, {
-      padding: '14px 8px',
-      marginBottom: '18px',
-      background: 'linear-gradient(145deg, #d8b27b, #b9824b 52%, #8a5833)',
-      border: '3px solid #59351f',
-      boxShadow: 'inset 0 0 0 2px rgba(246,218,170,.45), inset 0 3px 12px rgba(65,35,17,.28), 0 4px 0 #422817',
-      color: '#422817',
+      padding: '10px 8px',
+      marginBottom: '10px',
+      background: 'linear-gradient(180deg, #fff0a8, #ffe66d)',
+      border: '2px solid #ffffff',
+      boxShadow: '4px 4px 0 #c54c75',
+      color: '#10182d',
       fontFamily: "'Press Start 2P', monospace",
       fontSize: 'clamp(8px, 1.7vw, 12px)',
       lineHeight: '1.8',
@@ -1258,19 +1272,20 @@
 
     Object.assign(buttons.style, {
       display: 'flex',
-      flexWrap: 'wrap',
-      justifyContent: 'center',
-      gap: '10px'
+      flexDirection: 'column',
+      width: '100%',
+      gap: '8px'
     });
 
     cacheCopyButton = document.createElement('button');
-    cacheCopyButton.textContent = 'COPIAR';
+    cacheCopyButton.textContent = 'COPIAR COORDENADAS';
 
     Object.assign(cacheCopyButton.style, {
-      padding: '12px 14px',
-      border: '2px solid #53e6ef',
-      background: '#123746',
-      color: '#fff',
+      padding: '9px 10px',
+      border: '0',
+      background: '#ffe66d',
+      boxShadow: '4px 4px 0 #c54c75',
+      color: '#071020',
       cursor: 'pointer',
       fontFamily: "'Press Start 2P', monospace",
       fontSize: '9px'
@@ -1292,13 +1307,14 @@
     });
 
     const continueButton = document.createElement('button');
-    continueButton.textContent = 'CONTINUAR';
+    continueButton.textContent = 'SEGUIR CONDUCIENDO';
 
     Object.assign(continueButton.style, {
-      padding: '12px 14px',
-      border: '2px solid #ffd84a',
-      background: 'linear-gradient(145deg, #9b693d, #59351f)',
-      color: '#f4dfbd',
+      padding: '9px 10px',
+      border: '0',
+      background: '#35e7f2',
+      boxShadow: '4px 4px 0 #2456a5',
+      color: '#071020',
       cursor: 'pointer',
       fontFamily: "'Press Start 2P', monospace",
       fontSize: '9px'
@@ -1307,7 +1323,7 @@
     continueButton.addEventListener('click', () => {
       cacheOverlay.style.display = 'none';
       cacheModalOpen = false;
-      cacheCopyButton.textContent = 'COPIAR';
+      cacheCopyButton.textContent = 'COPIAR COORDENADAS';
     });
 
     buttons.appendChild(cacheCopyButton);
