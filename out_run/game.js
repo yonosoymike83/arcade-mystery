@@ -1085,9 +1085,12 @@
     cacheOverlay.id = 'cache-overlay';
 
     Object.assign(cacheOverlay.style, {
-      position: 'fixed',
+      position: 'absolute',
       inset: '0',
-      zIndex: '20000',
+      width: '100%',
+      height: '100%',
+      boxSizing: 'border-box',
+      zIndex: '999999',
       display: 'none',
       alignItems: 'center',
       justifyContent: 'center',
@@ -1256,35 +1259,34 @@
     panel.appendChild(buttons);
 
     cacheOverlay.appendChild(panel);
-    document.body.appendChild(cacheOverlay);
+
+    // La moneda debe ser descendiente del elemento en pantalla completa.
+    // Los navegadores ocultan cualquier overlay que quede fuera de ese elemento.
+    if (gameShell) {
+      gameShell.style.position = 'relative';
+      gameShell.appendChild(cacheOverlay);
+    } else {
+      document.body.appendChild(cacheOverlay);
+    }
   }
 
   function collectCache() {
     if (!cacheOverlay) {
-        createCacheOverlay();
+      createCacheOverlay();
+    }
+
+    // Si el juego está en fullscreen, el overlay debe permanecer dentro de gameShell.
+    if (gameShell && cacheOverlay.parentElement !== gameShell) {
+      gameShell.appendChild(cacheOverlay);
     }
 
     cacheModalOpen = true;
-
-    // Asegurar que la ventana está dentro del documento
-    if (!cacheOverlay.isConnected) {
-        document.body.appendChild(cacheOverlay);
-    }
-
-    // Eliminar posibles restricciones de visibilidad
     cacheOverlay.classList.remove('hidden');
-
-    // Forzar visualización por encima de todos los elementos
     cacheOverlay.style.setProperty('display', 'flex', 'important');
     cacheOverlay.style.setProperty('visibility', 'visible', 'important');
     cacheOverlay.style.setProperty('opacity', '1', 'important');
     cacheOverlay.style.setProperty('z-index', '999999', 'important');
-
-    // Reiniciar el botón de copiar
-    if (cacheCopyButton) {
-        cacheCopyButton.textContent = 'COPIAR';
-    }
-}
+  }
   // ======================================================
 // BUCLE PRINCIPAL
 // ======================================================
@@ -1342,7 +1344,8 @@ async function startGame() {
     cacheModalOpen = false;
 
     if (cacheOverlay) {
-        cacheOverlay.style.display = 'none';
+      cacheOverlay.classList.add('hidden');
+      cacheOverlay.style.setProperty('display', 'none', 'important');
     }
 
     if (crashOverlay) {
