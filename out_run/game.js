@@ -1379,6 +1379,12 @@
       cacheOverlay.style.display = 'none';
       cacheModalOpen = false;
       cacheCopyButton.textContent = 'COPIAR COORDENADAS';
+
+      // Reanudar la radio al cerrar la ventana de la WoodCoin.
+      // El clic del usuario también permite al navegador reanudar el audio.
+      if (running && !countdownActive) {
+        startRadio();
+      }
     });
 
     buttons.appendChild(cacheCopyButton);
