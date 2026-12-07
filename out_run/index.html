@@ -32,11 +32,30 @@
         </div>
       </div>
       <div id="crash-overlay" class="overlay hidden">
-        <div class="panel">
+        <div class="panel gameover-panel">
           <div class="eyebrow">RACE OVER</div>
           <h2>GAME<br><span>OVER</span></h2>
           <p id="final-stats">DISTANCE 0000 M · SCORE 000000</p>
-          <button id="restart-button">↻ TRY AGAIN</button>
+          <div class="gameover-actions">
+            <button id="restart-button">↻ REINTENTAR</button>
+            <button id="ranking-button" class="ranking-open-button">RANKING</button>
+          </div>
+        </div>
+      </div>
+      <div id="ranking-overlay" class="overlay hidden" aria-modal="true" role="dialog" aria-labelledby="ranking-heading">
+        <div class="panel ranking-panel">
+          <div class="eyebrow">MYSTERY ROAD · HALL OF FAME</div>
+          <h2 id="ranking-heading">TOP <span>10</span></h2>
+          <p class="ranking-intro">INTRODUCE TU NICKNAME Y REGISTRA TU RÉCORD</p>
+          <div class="nickname-box">
+            <label for="ranking-nickname">NICKNAME · MAX 12</label>
+            <input id="ranking-nickname" type="text" maxlength="12" autocomplete="nickname" autocapitalize="characters" placeholder="TU NICKNAME">
+            <button id="save-ranking-score" type="button">GUARDAR PUNTUACIÓN</button>
+            <p id="ranking-status" aria-live="polite"></p>
+          </div>
+          <div class="ranking-head"><span>#</span><span>PLAYER</span><span>SCORE</span><span>DIST.</span></div>
+          <div id="ranking-list" class="ranking-list">LOADING...</div>
+          <button id="close-ranking" class="ranking-back-button" type="button">VOLVER</button>
         </div>
       </div>
       <div id="rotate-overlay" class="rotate-overlay hidden">
@@ -54,6 +73,8 @@
     </nav>
     <footer>INSERT COIN · PRESS START · DRIVE FOREVER</footer>
   </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

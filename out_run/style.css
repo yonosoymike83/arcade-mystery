@@ -15,7 +15,7 @@ body { display:flex; justify-content:center; align-items:flex-start; min-height:
 .hud-item.center { text-align:center; } .hud-item.right { text-align:right; }
 .hud small { color:#d5efff; font-size:9px; letter-spacing:1.5px; }
 .hud strong { color:var(--yellow); font-family:'Press Start 2P',monospace; font-size:clamp(12px,2vw,19px); }
-.overlay { position:absolute; inset:0; display:grid; place-items:center; z-index:5; background:#071020b8; padding:16px; }
+.overlay { position:absolute; inset:0; display:grid; place-items:center; z-index:5; background:#071020b8; padding:16px; overflow-y:auto; }
 .hidden { display:none !important; }
 .panel { width:min(440px,94%); text-align:center; padding:24px 18px; border:2px solid var(--cyan); background:linear-gradient(180deg,#172746f2,#10182df5); box-shadow:8px 8px 0 #071020; }
 .eyebrow { color:var(--yellow); font-size:9px; letter-spacing:2px; margin-bottom:18px; }
@@ -40,67 +40,47 @@ footer { flex-shrink:0; height:22px; text-align:center; color:#777; font-size:8p
 .rotate-panel span { color:#b7c8df; font-size:9px; line-height:1.8; }
 @media (min-width:700px) { .touch-controls { height:64px; } .touch-controls button { width:66px; height:48px; } }
 @media (max-width:700px) { body { padding:10px 8px 14px; } #game-shell { width:100%; min-height:calc(100dvh - 24px); } .topbar { min-height:42px; padding-bottom:8px; } .top-label { font-size:8px; letter-spacing:1px; } #game-frame { border-width:3px; border-radius:10px; } .touch-controls { height:68px; padding-top:10px; } .touch-controls button { width:64px; height:52px; border-radius:8px; } footer { height:18px; } }
-#game-shell:fullscreen {
-  width:100vw;
-  height:100dvh;
-  min-height:100dvh;
-  max-width:none;
-  padding:0;
-  background:#111;
-}
-#game-shell:fullscreen .topbar,
-#game-shell:fullscreen footer { display:none; }
-#game-shell:fullscreen #game-frame {
-  flex:1;
-  min-height:0;
-  width:100%;
-  border:0;
-  border-radius:0;
-  box-shadow:none;
-}
-#game-shell:fullscreen .touch-controls {
-  position:absolute;
-  z-index:10;
-  left:0;
-  right:0;
-  bottom:8px;
-  height:58px;
-  padding:0 18px;
-  pointer-events:none;
-}
-#game-shell:fullscreen .touch-controls button {
-  pointer-events:auto;
-  width:64px;
-  height:48px;
-  opacity:.88;
-}
+#game-shell:fullscreen { width:100vw; height:100dvh; min-height:100dvh; max-width:none; padding:0; background:#111; }
+#game-shell:fullscreen .topbar, #game-shell:fullscreen footer { display:none; }
+#game-shell:fullscreen #game-frame { flex:1; min-height:0; width:100%; border:0; border-radius:0; box-shadow:none; }
+#game-shell:fullscreen .touch-controls { position:absolute; z-index:10; left:0; right:0; bottom:8px; height:58px; padding:0 18px; pointer-events:none; }
+#game-shell:fullscreen .touch-controls button { pointer-events:auto; width:64px; height:48px; opacity:.88; }
 #game-shell:fullscreen .touch-caption { display:none; }
 #game-shell:fullscreen #game-frame canvas { width:100%; height:100%; }
-@media (orientation:landscape) and (max-height:600px) {
-  body { padding:0; min-height:100dvh; }
-  #game-shell { width:100%; min-height:100dvh; max-width:none; }
-  .topbar, footer { display:none; }
-  #game-frame { flex:1; min-height:0; border-radius:0; border-width:0; }
-  .touch-controls { position:absolute; z-index:10; left:0; right:0; bottom:8px; height:58px; padding:0 18px; pointer-events:none; }
-  .touch-controls button { pointer-events:auto; width:64px; height:48px; opacity:.88; }
-  .touch-caption { display:none; }
-  .panel { padding:12px; } .eyebrow { margin-bottom:8px; } .pixel-car { margin:4px; }
-  .instructions { margin:6px 0 10px; } .controls-hint { margin-top:10px; }
-}
+@media (orientation:landscape) and (max-height:600px) { body { padding:0; min-height:100dvh; } #game-shell { width:100%; min-height:100dvh; max-width:none; } .topbar, footer { display:none; } #game-frame { flex:1; min-height:0; border-radius:0; border-width:0; } .touch-controls { position:absolute; z-index:10; left:0; right:0; bottom:8px; height:58px; padding:0 18px; pointer-events:none; } .touch-controls button { pointer-events:auto; width:64px; height:48px; opacity:.88; } .touch-caption { display:none; } .panel { padding:12px; } .eyebrow { margin-bottom:8px; } .pixel-car { margin:4px; } .instructions { margin:6px 0 10px; } .controls-hint { margin-top:10px; } }
 @media (max-height:560px) { .panel { padding:12px; } .pixel-car { margin:4px; } .instructions { margin:6px 0 10px; } }
-#crash-overlay {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100dvh !important;
-    display: flex;
-    align-items: center !important;
-    justify-content: center !important;
-    box-sizing: border-box;
-    padding: 16px !important;
-}
+#crash-overlay { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; display:flex; align-items:center !important; justify-content:center !important; box-sizing:border-box; padding:16px !important; }
+#crash-overlay > * { margin-left:auto !important; margin-right:auto !important; }
 
-#crash-overlay > * {
-    margin-left: auto !important;
-    margin-right: auto !important;
-}
+/* GAME OVER · BOTONES */
+.gameover-panel { width:min(500px,94%); }
+.gameover-actions { display:flex; justify-content:center; align-items:stretch; gap:12px; margin-top:8px; }
+.gameover-actions button { flex:1 1 0; min-width:0; padding:14px 9px; font-size:clamp(7px,1.5vw,10px); line-height:1.7; }
+.ranking-open-button { background:var(--cyan); box-shadow:4px 4px 0 #2456a5; }
+
+/* RANKING */
+#ranking-overlay { z-index:30; }
+.ranking-panel { width:min(560px,96%); max-height:calc(100% - 12px); overflow-y:auto; padding:clamp(12px,2.5vh,22px); border-color:var(--arcade-green); }
+.ranking-panel h2 { font-size:clamp(22px,5vw,34px); }
+.ranking-intro { color:#c7d7e8; font-size:8px; line-height:1.8; margin:12px 0 14px; }
+.nickname-box { display:grid; gap:9px; padding:12px; margin-bottom:14px; border:1px solid #45617c; background:#0b1528; }
+.nickname-box label { color:var(--yellow); font-size:8px; }
+.nickname-box input { width:100%; min-width:0; padding:12px 10px; border:2px solid #55728b; outline:none; background:#f4f1df; color:#101820; text-align:center; font-family:'Roboto Mono',monospace; font-size:16px; font-weight:800; text-transform:uppercase; }
+.nickname-box input:focus { border-color:var(--cyan); }
+.nickname-box button { padding:12px 8px; font-size:8px; line-height:1.8; }
+#ranking-status { min-height:12px; margin:0; color:var(--cyan); font-size:8px; line-height:1.7; }
+.ranking-head,.ranking-row { display:grid; grid-template-columns:30px minmax(0,1fr) 90px 70px; gap:6px; align-items:center; text-align:left; }
+.ranking-head { padding:8px 7px; color:var(--yellow); border-bottom:1px solid #49627c; font-size:7px; }
+.ranking-head span:nth-child(n+3),.ranking-row span:nth-child(n+3) { text-align:right; }
+.ranking-list { min-height:40px; color:#dce9f7; font-size:9px; }
+.ranking-row { padding:9px 7px; border-bottom:1px solid #273c55; font-size:9px; }
+.ranking-row:nth-child(odd) { background:#ffffff08; }
+.ranking-row:first-child { color:var(--yellow); }
+.ranking-rank { color:var(--cyan); font-weight:800; }
+.ranking-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ranking-score { color:#fff; font-weight:800; }
+.ranking-distance { color:#9fb5cb; font-size:8px; }
+.ranking-empty { padding:18px 6px; color:#aabbd0; font-size:8px; }
+.ranking-back-button { margin-top:14px; width:100%; padding:12px; background:#d8e6f5; box-shadow:4px 4px 0 #34516e; font-size:9px; }
+@media (max-width:420px) { .gameover-actions { gap:8px; } .gameover-actions button { padding:12px 5px; } .ranking-head,.ranking-row { grid-template-columns:22px minmax(0,1fr) 72px 52px; gap:4px; } .ranking-head { font-size:6px; } .ranking-row { font-size:8px; } }
+@media (orientation:landscape) and (max-height:600px) { .ranking-panel { width:min(560px,94%); } .ranking-panel .eyebrow { margin-bottom:6px; } .ranking-intro { margin:7px 0; } .nickname-box { padding:8px; gap:6px; margin-bottom:8px; } .nickname-box input { padding:7px; } .ranking-row { padding:6px; } .ranking-back-button { margin-top:8px; } }

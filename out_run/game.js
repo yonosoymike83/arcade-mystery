@@ -51,6 +51,23 @@
   const finalScore = document.getElementById('final-score');
   const finalDistance = document.getElementById('final-distance');
 
+  // =====================================
+  // RANKING · SUPABASE
+  // =====================================
+
+  const rankingOverlay = document.getElementById('ranking-overlay');
+  const rankingButton = document.getElementById('ranking-button');
+  const closeRankingButton = document.getElementById('close-ranking');
+  const rankingList = document.getElementById('ranking-list');
+  const nicknameInput = document.getElementById('ranking-nickname');
+  const saveRankingButton = document.getElementById('save-ranking-score');
+  const rankingStatus = document.getElementById('ranking-status');
+
+  const RANKING_EVENT = 'mystery-road';
+  let finalScoreValue = 0;
+  let finalDistanceValue = 0;
+  let rankingScoreSaved = false;
+
   // Cambia esta línea cuando tengas las coordenadas definitivas.
   const CACHE_COORDINATES = 'COORDENADAS PENDIENTES';
 
@@ -1486,6 +1503,15 @@ async function startGame() {
 
     nextCacheDistance = 2500;
 
+    rankingScoreSaved = false;
+    if (nicknameInput) { nicknameInput.disabled = false; nicknameInput.value = ''; }
+    if (rankingOverlay) rankingOverlay.classList.add('hidden');
+    if (rankingStatus) rankingStatus.textContent = '';
+    if (saveRankingButton) {
+      saveRankingButton.disabled = false;
+      saveRankingButton.textContent = 'GUARDAR PUNTUACIÓN';
+    }
+
     keys.left = false;
     keys.right = false;
 
@@ -1521,6 +1547,9 @@ function endGame() {
     speed = 0;
     stopSound('radio');
 
+    finalScoreValue = Math.max(0, Math.floor(score));
+    finalDistanceValue = Math.max(0, Math.floor(distance));
+
     if (finalScore) {
       finalScore.textContent = Math.floor(score);
     }
@@ -1543,6 +1572,154 @@ function endGame() {
     updateRotatePrompt();
 }
 
+
+// ======================================================
+// RANKING · SUPABASE
+// ======================================================
+
+function getRankingSupabase() {
+    const client = window.OlympiaSupabase;
+    return client && typeof client.from === 'function' ? client : null;
+}
+
+function openRanking() {
+    if (!rankingOverlay) return;
+    rankingOverlay.classList.remove('hidden');
+    rankingOverlay.style.display = 'grid';
+    if (rankingStatus) rankingStatus.textContent = '';
+    loadRanking();
+    if (!rankingScoreSaved && nicknameInput) {
+      setTimeout(() => nicknameInput.focus(), 80);
+    }
+}
+
+function closeRanking() {
+    if (!rankingOverlay) return;
+    rankingOverlay.classList.add('hidden');
+    rankingOverlay.style.display = 'none';
+}
+
+async function loadRanking() {
+    if (!rankingList) return;
+
+    const supabase = getRankingSupabase();
+    if (!supabase) {
+      rankingList.textContent = 'RANKING NO DISPONIBLE';
+      return;
+    }
+
+    rankingList.textContent = 'CARGANDO...';
+
+    const { data, error } = await supabase
+      .from('scores')
+      .select('nickname,score,time_ms,created_at')
+      .eq('event', RANKING_EVENT)
+      .order('score', { ascending: false })
+      .order('time_ms', { ascending: false })
+      .order('created_at', { ascending: true })
+      .limit(10);
+
+    if (error) {
+      console.error('Error cargando ranking:', error);
+      rankingList.textContent = 'RANKING NO DISPONIBLE';
+      return;
+    }
+
+    rankingList.replaceChildren();
+    if (!data || data.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'ranking-empty';
+      empty.textContent = 'AÚN NO HAY PUNTUACIONES';
+      rankingList.appendChild(empty);
+      return;
+    }
+
+    data.forEach((entry, index) => {
+      const row = document.createElement('div');
+      row.className = 'ranking-row';
+
+      const rank = document.createElement('span');
+      rank.className = 'ranking-rank';
+      rank.textContent = String(index + 1).padStart(2, '0');
+
+      const name = document.createElement('span');
+      name.className = 'ranking-name';
+      name.textContent = String(entry.nickname || '---').slice(0, 12);
+
+      const points = document.createElement('span');
+      points.className = 'ranking-score';
+      points.textContent = String(Number(entry.score) || 0).padStart(6, '0');
+
+      const travelled = document.createElement('span');
+      travelled.className = 'ranking-distance';
+      travelled.textContent = `${Math.max(0, Number(entry.time_ms) || 0)} M`;
+
+      row.append(rank, name, points, travelled);
+      rankingList.appendChild(row);
+    });
+}
+
+async function saveRankingScore() {
+    if (rankingScoreSaved) return;
+
+    const supabase = getRankingSupabase();
+    if (!supabase) {
+      if (rankingStatus) rankingStatus.textContent = 'SUPABASE NO DISPONIBLE';
+      return;
+    }
+
+    const nickname = nicknameInput ? nicknameInput.value.trim().toUpperCase().slice(0, 12) : '';
+    if (!nickname) {
+      if (rankingStatus) rankingStatus.textContent = 'INTRODUCE UN NICKNAME';
+      if (nicknameInput) nicknameInput.focus();
+      return;
+    }
+
+    if (saveRankingButton) {
+      saveRankingButton.disabled = true;
+      saveRankingButton.textContent = 'GUARDANDO...';
+    }
+    if (rankingStatus) rankingStatus.textContent = '';
+
+    const { error } = await supabase
+      .from('scores')
+      .insert({
+        nickname,
+        score: Math.round(finalScoreValue),
+        // La tabla compartida de Olympia utiliza time_ms; en Mystery Road
+        // guardamos aquí la distancia en metros para reutilizar el esquema.
+        time_ms: Math.round(finalDistanceValue),
+        event: RANKING_EVENT
+      });
+
+    if (error) {
+      console.error('Error guardando puntuación:', error);
+      if (rankingStatus) rankingStatus.textContent = 'NO SE HA PODIDO GUARDAR';
+      if (saveRankingButton) {
+        saveRankingButton.disabled = false;
+        saveRankingButton.textContent = 'REINTENTAR GUARDADO';
+      }
+      return;
+    }
+
+    rankingScoreSaved = true;
+    if (rankingStatus) rankingStatus.textContent = '¡PUNTUACIÓN GUARDADA!';
+    if (saveRankingButton) saveRankingButton.textContent = '¡GUARDADO!';
+    if (nicknameInput) nicknameInput.disabled = true;
+    await loadRanking();
+}
+
+if (rankingButton) rankingButton.addEventListener('click', openRanking);
+if (closeRankingButton) closeRankingButton.addEventListener('click', closeRanking);
+if (saveRankingButton) saveRankingButton.addEventListener('click', saveRankingScore);
+if (nicknameInput) {
+    nicknameInput.addEventListener('input', () => {
+      nicknameInput.value = nicknameInput.value.slice(0, 12).toUpperCase();
+    });
+    nicknameInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter') saveRankingScore();
+    });
+}
 
 // ======================================================
 // BOTONES DE INICIO Y REINICIO
