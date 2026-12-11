@@ -14,12 +14,15 @@
   const restartBtn = document.getElementById("restart");
 
   const W = canvas.width, H = canvas.height;
+  const scene = new Image();
+  scene.src = "vietnam-scene.png";
+  scene.onload = () => draw();
   const pegs = [[], [], []];
-  const pegX = [245, 480, 715];
-  const baseY = 423;
-  const diskH = 29;
-  const diskWidths = [78, 105, 132, 159, 186];
-  const wood = ["#d9b477", "#9a6034", "#c58a43", "#70402a", "#b87537"];
+  const pegX = [235, 480, 725];
+  const baseY = 548;
+  const diskH = 25;
+  const diskWidths = [92, 122, 152, 182, 212];
+  const wood = ["#e2c18a", "#bd8950", "#9a6338", "#75452c", "#c18a4d"];
   let moves = 0, selected = null, history = [], won = false;
   let message = "Traslada los cinco discos a la torre de la derecha.";
 
@@ -87,99 +90,60 @@
   }
 
   function drawBackground() {
-    // Cielo y sol cálido del norte de Vietnam.
-    rect(0,0,W,H,"#62b9df");
-    rect(0,0,W,170,"#55b6e7");
-    rect(0,145,W,90,"#f6b85d");
-    rect(90,65,125,18,"#d9eddd"); rect(110,52,80,14,"#d9eddd");
-    rect(700,75,150,15,"#e8f0df"); rect(735,60,95,16,"#e8f0df");
-    rect(405,75,150,90,"#f4c65e"); rect(430,95,100,55,"#ffd77b");
-
-    // Karst: montañas calcáreas escalonadas.
-    const peaks = [
-      [0,245,80,65],[70,215,95,105],[160,240,90,75],[245,195,105,120],
-      [350,225,95,90],[445,185,120,130],[565,220,95,95],[660,180,120,135],
-      [780,205,105,110],[875,225,85,90]
-    ];
-    peaks.forEach(([x,y,w,h],i) => {
-      rect(x+10,y+20,w-18,h-15,"#2e7354");
-      rect(x+22,y,w-42,h-20,"#4c9560");
-      rect(x+32,y+12,w-62,h-35,"#75b66b");
-      rect(x+40,y+8,12,8,"#a9c987");
-      rect(x+8,y+h-18,w-8,20,"#27664a");
-    });
-    // Arrozales en terrazas al fondo y a la derecha.
-    for(let i=0;i<5;i++){
-      const y=230+i*23, x=690+i*13, w=270-i*18;
-      rect(x,y,w,7,i%2?"#8fbf43":"#b3cf4e");
-      rect(x,y+7,w,3,"#557f37");
+    if (scene.complete && scene.naturalWidth) {
+      ctx.drawImage(scene, 0, 0, W, H);
+      // Suave sombra detrás de la zona de juego para separar las piezas del paisaje.
+      const shade = ctx.createLinearGradient(0, 350, 0, 570);
+      shade.addColorStop(0, "rgba(8,20,13,0)");
+      shade.addColorStop(1, "rgba(8,16,10,.35)");
+      ctx.fillStyle = shade; ctx.fillRect(0, 350, W, 220);
+    } else {
+      rect(0,0,W,H,"#4d9eae"); rect(0,0,W,350,"#65b9df");
+      rect(0,350,W,290,"#286f65");
     }
-    // Agua y reflejos.
-    rect(0,275,W,150,"#3d9db0");
-    for(let i=0;i<18;i++){
-      const x=(i*67+23)%W, y=285+(i*29)%115;
-      rect(x,y,28+(i%3)*12,2,i%2?"#8bd3ca":"#d4d69a");
-    }
-    // Orilla de arrozal.
-    rect(0,268,960,12,"#8cb84a"); rect(0,279,960,4,"#527c3b");
-    // Casa rural sobre pilotes a la derecha, tejado sencillo.
-    rect(805,205,112,48,"#79502f"); rect(792,198,140,12,"#b77a3c");
-    rect(800,188,126,12,"#d3a35b"); rect(812,215,98,5,"#d6b17a");
-    for(let x=812;x<910;x+=22) rect(x,220,5,45,"#71472d");
-    rect(790,260,150,5,"#6b4c2c");
-    // Bambú y hojas.
-    for(let i=0;i<5;i++){
-      const x=18+i*19;
-      rect(x,40,5,245,"#28633e");
-      for(let y=70;y<230;y+=43) rect(x-3,y,11,3,"#9cc64b");
-      rect(x+3,75+i*5,45,5,"#3c8746");
-      rect(x+25,68+i*5,30,4,"#78ad4c");
-    }
-    // Una sola bandera vietnamita.
-    rect(865,130,4,55,"#5c4931"); rect(869,132,34,22,"#d92724");
-    text("★",886,149,13,"#ffdf42","center");
-    // Barquita con remero y sombrero cónico.
-    rect(525,302,105,7,"#75462c"); rect(538,309,80,5,"#a96a34");
-    rect(570,278,5,24,"#453b2b"); rect(562,277,19,4,"#d8b45d");
-    rect(562,271,20,5,"#e9d39a"); rect(568,266,8,5,"#d4a36a");
-    // Lotos en el agua.
-    [[735,345],[785,370],[850,350]].forEach(([x,y])=>{
-      rect(x-17,y+8,34,5,"#367b43"); rect(x-5,y-3,10,10,"#ed6f91");
-      rect(x-10,y,20,6,"#f5a1b4");
-    });
   }
 
   function drawPlatform() {
-    // Plataforma de madera tallada.
-    rect(25,425,910,38,"#9a552d"); rect(25,425,910,7,"#e0a45b");
-    for(let x=35;x<935;x+=65){
-      rect(x,435,58,4,"#c17b3d"); rect(x+8,448,40,3,"#653a25");
-      rect(x+25,430,3,30,"#754327");
-    }
-    rect(35,463,890,9,"#603b27");
-    for(let x=55;x<920;x+=120) rect(x,472,16,15,"#70442a");
+    // La tarima de madera forma parte del escenario ilustrado.
   }
 
   function drawPeg(i) {
-    const x=pegX[i];
-    rect(x-9,267,18,158,"#59351f"); rect(x-5,267,10,158,"#b8793b");
-    rect(x-2,270,3,150,"#e4b46a");
-    rect(x-112,414,224,18,"#633b25"); rect(x-108,414,216,7,"#d18b43");
-    rect(x-104,423,208,5,"#8a502b");
-    for(let dx=-85;dx<=85;dx+=34) rect(x+dx,417,15,3,"#e5b35d");
+    const x=pegX[i], top=390, bottom=baseY+2;
+    // Poste de madera tallada, con bisel y reflejo cálido.
+    rect(x-12,top+5,24,bottom-top,"#4b2d1d");
+    rect(x-8,top,16,bottom-top,"#9a6135");
+    rect(x-5,top+3,4,bottom-top-8,"#d9a565");
+    rect(x+5,top+4,3,bottom-top-8,"#613a25");
+    rect(x-18,top-5,36,9,"#6b4329");
+    rect(x-15,top-7,30,4,"#e0b56d");
+    // Base metálica y pequeños remaches.
+    rect(x-20,bottom-5,40,9,"#553522");
+    rect(x-17,bottom-7,34,4,"#d29a51");
+    rect(x-13,bottom-4,3,3,"#f1d28d"); rect(x+10,bottom-4,3,3,"#f1d28d");
   }
 
   function drawDisk(disk, x, y, selectedDisk=false) {
-    const w=diskWidths[disk-1], h=diskH;
-    const c=wood[disk-1];
-    const left=x-w/2;
-    if(selectedDisk){ rect(left-5,y-5,w+10,h+10,"#d9ef75"); }
-    rect(left,y,w,h,"#3e2a1c");
-    rect(left+3,y+2,w-6,h-4,c);
-    rect(left+8,y+5,w-16,4,disk%2?"#f0ca88":"#d99b52");
-    rect(left+7,y+h-6,w-14,3,"#5b3324");
-    for(let k=left+14;k<left+w-12;k+=23) rect(k,y+12,9,2,"#e0ad68");
-    rect(x-3,y+4,6,3,"#f2d39b");
+    const w=diskWidths[disk-1], h=diskH, left=x-w/2;
+    const tones=["#e6c58e","#c8955c","#a87345","#805033","#c18a50"];
+    if(selectedDisk){
+      ctx.shadowColor="#d8ef79"; ctx.shadowBlur=18;
+    }
+    // Sombra y cuerpo con perfil biselado.
+    rect(left+5,y+h-1,w-10,6,"rgba(18,16,10,.45)");
+    rect(left+2,y+4,w-4,h-2,"#4d3020");
+    rect(left,y+2,w,h-5,tones[disk-1]);
+    rect(left+7,y+4,w-14,4,"#f0d5a1");
+    rect(left+8,y+h-5,w-16,3,"#6b4129");
+    rect(left+5,y+7,4,h-12,"#f3d9a7");
+    rect(left+w-9,y+7,4,h-12,"#75472b");
+    for(let k=left+17;k<left+w-14;k+=27){
+      rect(k,y+12,13,2,"rgba(83,48,25,.55)");
+      rect(k+5,y+15,7,1,"rgba(246,211,151,.55)");
+    }
+    // Pequeño medallón central, como pieza de puzzle artesanal.
+    rect(x-5,y+8,10,7,"#e6c17d"); rect(x-2,y+10,4,3,"#7d4a2b");
+    ctx.shadowBlur=0;
+    if(selectedDisk){rect(left-4,y-8,w+8,3,"#d8ef79");}
   }
 
   function drawBoard() {
@@ -190,10 +154,10 @@
         drawDisk(disk,pegX[i],y,selected===i && j===stack.length-1);
       });
       // Labels under each tower.
-      text(["ORIGEN","APOYO","DESTINO"][i],pegX[i],495,12,"#f3d28a","center");
+      text(["ORIGEN","APOYO","DESTINO"][i],pegX[i],612,12,"#fff0c8","center");
     });
     if(selected!==null){
-      rect(pegX[selected]-44,250,88,5,"#d6ef70");
+      rect(pegX[selected]-48,378,96,5,"#d6ef70");
     }
   }
 
@@ -203,11 +167,11 @@
     drawPlatform();
     drawBoard();
     if(won){
-      rect(210,160,540,95,"#101a12");
-      rect(216,166,528,83,"#d2a84e");
-      rect(221,171,518,73,"#122016");
-      text("¡RETO COMPLETADO!",480,199,24,"#ffda67","center");
-      text("COORDENADAS DESBLOQUEADAS",480,228,15,"#f4efd9","center");
+      rect(155,245,650,112,"#101a12");
+      rect(161,251,638,100,"#d2a84e");
+      rect(166,256,628,90,"#122016");
+      text("¡RETO COMPLETADO!",480,292,24,"#ffda67","center");
+      text("COORDENADAS DESBLOQUEADAS",480,325,15,"#f4efd9","center");
     }
   }
 

@@ -1,20 +1,14 @@
-# Mystery Hanoi
+# MYSTERY HANOI
 
-Juego independiente para Mystery Arcade.
+Juego de las Torres de Hanoi para Mystery Arcade.
 
-## Instalación
-1. Copia la carpeta `mystery-hanoi` a la raíz del repositorio Mystery Arcade.
-2. Enlaza `mystery-hanoi/` desde el menú principal igual que `out-run/` y `mystery-river/`.
-3. Abre `mystery-hanoi/index.html` para probarlo.
+## Archivos
+- `index.html`: estructura de la página.
+- `style.css`: interfaz arcade responsive.
+- `game.js`: reglas, interacción y dibujo de las piezas.
+- `vietnam-scene.png`: escenario pixel art vietnamita.
 
-## Antes de publicar
-En `game.js`, sustituye `CACHE_COORDINATES` por las coordenadas reales del geocaché.
+## Publicación
+Sube toda la carpeta `mystery-hanoi` a tu repositorio. Mantén los cuatro archivos en la misma carpeta para que se carguen correctamente.
 
-## Mecánica
-- 5 discos, 3 torres.
-- 31 movimientos mínimos.
-- Selecciona la torre de origen y después la de destino.
-- Reiniciar y deshacer movimiento.
-- Al completar el reto se muestra el panel de coordenadas.
-
-La escena está dibujada por código en un canvas para que el prototipo funcione sin imágenes externas.
+El reto usa cinco discos y tres postes. La solución óptima requiere 31 movimientos. Sustituye `CACHE_COORDINATES` en `game.js` por las coordenadas reales antes de publicar el mystery.
