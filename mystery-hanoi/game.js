@@ -10,6 +10,7 @@
   const W = canvas.width, H = canvas.height, pegX = [205,480,755], baseY = 438, diskH = 27;
   const diskWidths = [78,112,146,180,214];
   const wood = ['#e5c27b','#c18a4b','#a66a38','#89502d','#633a26'];
+  const bg = new Image(); bg.src = 'vietnam-valley.png';
   let pegs = [[],[],[]], moves = 0, selected = null, history = [], won = false, message = 'Traslada los cinco discos a la torre de la derecha.';
   let tick = 0, last = 0, raf = 0;
   const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
@@ -20,9 +21,12 @@
   function undo(){if(!history.length||won)return;const s=history.pop();pegs=s.pegs.map(p=>[...p]);moves=s.moves;selected=null;message='Movimiento deshecho. Puedes intentarlo de nuevo.';updateUI();draw();}
   function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
   function line(x1,y1,x2,y2,c,w=1){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
-  // El paisaje se muestra como imagen de fondo CSS para conservar todos sus detalles.
-  // El canvas queda transparente y dibuja únicamente el tablero y sus elementos pixel art.
-  function drawBackground(){}
+  function drawBackground(){if(bg.complete&&bg.naturalWidth){ctx.drawImage(bg,0,0,W,H);}else{rect(0,0,W,H,'#4ca6b0');rect(0,0,W,260,'#55b6df');rect(0,260,W,280,'#318d74');}
+    // Pixel-water glints drift gently across the river.
+    for(let i=0;i<14;i++){const x=(i*83+(tick*.018*(i%2?1:-1))+W*2)%W;const y=290+(i*31)%120;rect(x,y,18+(i%3)*8,2,'rgba(221,246,194,.62)');}
+    // A few foreground leaves frame the puzzle without obscuring it.
+    for(let i=0;i<7;i++){const x=18+i*19;rect(x,235+(i%3)*8,5,30,'#27613a');rect(x+3,239+(i%3)*8,17,4,'#80b64b');}
+  }
   function drawPlatform(){// polished carved timber plinth
     rect(76,437,808,25,'#4d2b1d');rect(76,430,808,12,'#8a4d29');rect(80,430,800,4,'#f1bd62');rect(84,446,792,4,'#bd7940');
     for(let x=92;x<875;x+=54){rect(x,434,45,2,'#e6a45a');rect(x+7,449,34,2,'#61351f');rect(x+22,432,2,13,'#5d351f');}
@@ -63,5 +67,5 @@
   canvas.addEventListener('pointerdown',ev=>{const r=canvas.getBoundingClientRect();const x=(ev.clientX-r.left)*W/r.width;const i=pegX.reduce((best,px,j)=>Math.abs(px-x)<Math.abs(pegX[best]-x)?j:best,0);tryPeg(i);});
   restartBtn.addEventListener('click',reset);undoBtn.addEventListener('click',undo);
   window.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&selected!==null){selected=null;message='Selección cancelada.';updateUI();draw();}});
-  reset();if(!raf)raf=requestAnimationFrame(animate);
+  bg.onload=()=>draw();reset();if(!raf)raf=requestAnimationFrame(animate);
 })();
