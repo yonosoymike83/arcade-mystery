@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101810">
+  <title>Mystery Hanoi | Mystery Arcade</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="cabinet">
+    <header class="brand">
+      <div class="brand-small">MYSTERY<br>ARCADE</div>
+      <div class="brand-title">HANOI <span>MYSTERY</span></div>
+      <div class="invader" aria-hidden="true">▟ ▜<br>▙▟▙</div>
+    </header>
+
+    <section class="hud" aria-label="Estado del juego">
+      <div class="stat"><span>DISCOS</span><strong>05</strong></div>
+      <div class="stat"><span>MOVIMIENTOS</span><strong id="moves">0</strong></div>
+      <div class="stat"><span>MÍNIMO</span><strong>31</strong></div>
+    </section>
+
+    <div class="scene-wrap">
+      <canvas id="game" width="960" height="500" aria-label="Juego de las Torres de Hanoi. Selecciona una torre de origen y otra de destino."></canvas>
+    </div>
+
+    <footer class="controls">
+      <div class="instruction" id="message" aria-live="polite">
+        <span class="info">i</span>
+        <span>Traslada los cinco discos a la torre de la derecha.<br>Solo puedes colocar discos pequeños sobre grandes.</span>
+      </div>
+      <div class="buttons">
+        <button id="restart" title="Reiniciar" aria-label="Reiniciar">⟲</button>
+        <button id="undo" title="Deshacer movimiento" aria-label="Deshacer movimiento" disabled>↶</button>
+      </div>
+    </footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
