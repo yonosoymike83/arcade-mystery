@@ -2,39 +2,38 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101810">
-  <title>Mystery Hanoi | Mystery Arcade</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d0a">
+  <meta name="description" content="Mystery Hanoi · Un reto clásico de lógica en el corazón de Vietnam.">
+  <title>MYSTERY HANOI · MYSTERY ARCADE</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="cabinet">
-    <header class="brand">
-      <div class="brand-small">MYSTERY<br>ARCADE</div>
-      <div class="brand-title">MYSTERY <span>HANOI</span></div>
-      <div class="invader" aria-hidden="true">▟ ▜<br>▙▟▙</div>
-    </header>
-
-    <section class="hud" aria-label="Estado del juego">
-      <div class="stat"><span>DISCOS</span><strong>05</strong></div>
-      <div class="stat"><span>MOVIMIENTOS</span><strong id="moves">0</strong></div>
-      <div class="stat"><span>MÍNIMO</span><strong>31</strong></div>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">✦</span><span>MYSTERY ARCADE<small>PUZZLE QUESTS</small></span></div>
+    <div class="game-name">MYSTERY <b>HANOI</b></div>
+    <div class="edition">16-BIT<br>ADVENTURE</div>
+  </header>
+  <main class="game-shell">
+    <section class="intro">
+      <div><p class="eyebrow">VIETNAM · THE ANCIENT CHALLENGE</p><h1>Las tres torres</h1><p class="subtitle">Traslada los cinco discos hasta la torre del templo. Piensa cada movimiento.</p></div>
+      <div class="mission-mark">05 <small>DISCOS</small></div>
     </section>
-
-    <div class="scene-wrap">
-      <canvas id="game" width="960" height="640" aria-label="Juego de las Torres de Hanoi. Selecciona una torre de origen y otra de destino."></canvas>
+    <section class="hud" aria-label="Estado del juego">
+      <div class="stat"><span>MOVIMIENTOS</span><strong id="moves">00</strong></div>
+      <div class="stat"><span>MÍNIMO</span><strong>31</strong></div>
+      <div class="stat"><span>PROGRESO</span><strong id="progress">0/5</strong></div>
+    </section>
+    <div class="scene-frame">
+      <canvas id="game" width="960" height="540" aria-label="Torres de Hanoi. Selecciona una torre de origen y otra de destino."></canvas>
+      <div class="scene-caption"><span>VALLE DE NINH BINH</span><span>STAGE 01 · HANOI</span></div>
     </div>
-
-    <footer class="controls">
-      <div class="instruction" id="message" aria-live="polite">
-        <span class="info">i</span>
-        <span>Traslada los cinco discos a la torre de la derecha.<br>Solo puedes colocar discos pequeños sobre grandes.</span>
-      </div>
-      <div class="buttons">
-        <button id="restart" title="Reiniciar" aria-label="Reiniciar">⟲</button>
-        <button id="undo" title="Deshacer movimiento" aria-label="Deshacer movimiento" disabled>↶</button>
-      </div>
-    </footer>
+    <section class="message-panel" id="message" aria-live="polite"><span class="message-icon">!</span><div><b>OBJETIVO</b><p>Traslada los cinco discos a la torre de la derecha. Solo puedes colocar un disco pequeño sobre uno más grande.</p></div></section>
+    <section class="actions">
+      <button id="restart" class="action secondary"><span>⟲</span> REINICIAR</button>
+      <button id="undo" class="action primary" disabled><span>↶</span> DESHACER</button>
+    </section>
+    <footer><span>MYSTERY ARCADE</span><span>UN PUZZLE · UNA COORDENADA · UNA AVENTURA</span></footer>
   </main>
   <script src="game.js"></script>
 </body>
