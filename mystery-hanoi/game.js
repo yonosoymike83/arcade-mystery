@@ -8,6 +8,29 @@
   const messageEl = document.getElementById('message'), undoBtn = document.getElementById('undo');
   const restartBtn = document.getElementById('restart');
   const copyBtn = document.getElementById('copy-coords');
+
+  // Audio: los tres MP3 deben estar en la misma carpeta que index.html.
+  const backgroundMusic = new Audio('hanoi-music.mp3');
+  backgroundMusic.loop = true;
+  backgroundMusic.volume = 0.28;
+  const correctSound = new Audio('correct.mp3');
+  correctSound.volume = 0.65;
+  const incorrectSound = new Audio('incorrect.mp3');
+  incorrectSound.volume = 0.65;
+  let musicStarted = false;
+
+  function startBackgroundMusic(){
+    if(musicStarted) return;
+    backgroundMusic.play().then(()=>{musicStarted=true;}).catch(()=>{});
+  }
+  function playEffect(audio){
+    try{
+      audio.pause();
+      audio.currentTime = 0;
+      const playback = audio.play();
+      if(playback && playback.catch) playback.catch(()=>{});
+    }catch(e){}
+  }
   const W = canvas.width, H = canvas.height, pegX = [175,480,785], baseY = 425, diskH = 34;
   const diskWidths = [104,148,192,236,280];
   const wood = ['#e5c27b','#c18a4b','#a66a38','#89502d','#633a26'];
@@ -17,7 +40,7 @@
   function reset(){pegs=[[5,4,3,2,1],[],[]];moves=0;selected=null;history=[];won=false;message='Traslada los cinco discos a la torre de la derecha.';updateUI();draw();}
   function updateUI(){movesEl.textContent=String(moves).padStart(2,'0');progressEl.textContent=`${pegs[2].length}/5`;undoBtn.disabled=!history.length||won;copyBtn.hidden=!won;messageEl.querySelector('p').textContent=won?`¡Reto completado en ${moves} movimientos! Coordenadas: ${CACHE_COORDINATES}`:message;messageEl.querySelector('b').textContent=won?'¡MISIÓN COMPLETADA!':selected===null?'OBJETIVO':'DISCO SELECCIONADO';}
   function save(){history.push({pegs:pegs.map(p=>[...p]),moves});}
-  function tryPeg(i){if(won)return;if(selected===null){if(!pegs[i].length){message='Esta torre está vacía. Selecciona una torre que tenga discos.';}else{selected=i;message='Ahora selecciona la torre donde quieres colocar el disco.';}}else if(selected===i){selected=null;message='Selección cancelada.';}else{const from=pegs[selected],to=pegs[i],disk=from[from.length-1];if(to.length&&to[to.length-1]<disk){message='¡Ese disco es demasiado grande para colocarlo aquí!';selected=null;}else{save();from.pop();to.push(disk);moves++;selected=null;message='¡Buen movimiento! Sigue avanzando.';if(pegs[2].length===DISCS){won=true;message=`¡Has completado el reto en ${moves} movimientos!`;}}}updateUI();draw();}
+  function tryPeg(i){startBackgroundMusic();if(won)return;if(selected===null){if(!pegs[i].length){message='Esta torre está vacía. Selecciona una torre que tenga discos.';}else{selected=i;message='Ahora selecciona la torre donde quieres colocar el disco.';}}else if(selected===i){selected=null;message='Selección cancelada.';}else{const from=pegs[selected],to=pegs[i],disk=from[from.length-1];if(to.length&&to[to.length-1]<disk){playEffect(incorrectSound);message='¡Ese disco es demasiado grande para colocarlo aquí!';selected=null;}else{save();from.pop();to.push(disk);moves++;selected=null;playEffect(correctSound);message='¡Buen movimiento! Sigue avanzando.';if(pegs[2].length===DISCS){won=true;message=`¡Has completado el reto en ${moves} movimientos!`;}}}updateUI();draw();}
   function undo(){if(!history.length||won)return;const s=history.pop();pegs=s.pegs.map(p=>[...p]);moves=s.moves;selected=null;message='Movimiento deshecho. Puedes intentarlo de nuevo.';updateUI();draw();}
   function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
   function line(x1,y1,x2,y2,c,w=1){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
