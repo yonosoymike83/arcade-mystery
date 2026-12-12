@@ -1,0 +1,67 @@
+* { box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%; margin: 0; overflow: hidden;
+  background: #080d0a; color: #f7edcf;
+  font-family: "Courier New", monospace;
+  touch-action: none; overscroll-behavior: none;
+}
+body { position: fixed; inset: 0; }
+#game-shell {
+  position: fixed; inset: 0; overflow: hidden; background: #080d0a;
+  display: grid; place-items: center;
+}
+#game {
+  display: block; width: 100%; height: 100%;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+}
+.screen {
+  position: absolute; inset: 0; z-index: 5; display: grid; place-items: center;
+  padding: 18px; background: rgba(5, 10, 7, .60);
+}
+.hidden { display: none !important; }
+.panel {
+  width: min(92vw, 560px); text-align: center; padding: clamp(18px, 4vw, 34px);
+  background: rgba(8, 17, 12, .94); border: 3px solid #527b43;
+  box-shadow: 0 0 0 5px #101b13, 0 12px 40px #000b;
+}
+.eyebrow { color: #eab84d; letter-spacing: .18em; font-size: clamp(9px, 1.5vw, 12px); }
+h1 { margin: 8px 0; font-size: clamp(30px, 7vw, 64px); line-height: 1; color: #f7edcf; text-shadow: 4px 4px #25472b; }
+h1 span { color: #a8d85c; }
+h2 { font-size: clamp(19px, 4vw, 32px); margin: 12px 0; color: #eab84d; }
+.intro { font-size: clamp(11px, 2vw, 15px); color: #d6dfc3; }
+.main-btn {
+  margin: 18px auto 10px; min-width: 180px; padding: 14px 24px;
+  color: #10170e; background: #a8d85c; border: 3px solid #e4efb2;
+  font: bold 16px "Courier New", monospace; letter-spacing: .12em;
+  cursor: pointer; box-shadow: 0 5px #527b43;
+}
+.main-btn:active { transform: translateY(3px); box-shadow: 0 2px #527b43; }
+.hint { color: #a5b69a; font-size: clamp(8px, 1.4vw, 11px); margin-top: 16px; }
+.rotate-icon { font-size: 46px; color: #a8d85c; }
+.coordinates { margin: 18px 0 8px; padding: 14px; border: 1px dashed #eab84d; }
+.coordinates small { display: block; color: #eab84d; font-size: 10px; letter-spacing: .12em; margin-bottom: 8px; }
+.coordinates strong { color: #f7edcf; font-size: clamp(13px, 2.5vw, 20px); }
+.touch-controls { position: absolute; z-index: 4; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); padding: 0 18px; display: flex; justify-content: space-between; align-items: end; pointer-events: none; }
+.move-controls { display: flex; gap: 12px; }
+.touch-btn {
+  pointer-events: auto; width: clamp(48px, 9vh, 68px); height: clamp(48px, 9vh, 68px);
+  border: 2px solid #c4d69a; border-radius: 10px; color: #f7edcf;
+  background: rgba(13, 31, 19, .82); font: bold 20px "Courier New", monospace;
+  touch-action: none; user-select: none;
+}
+.fire-btn { width: clamp(86px, 15vh, 120px); color: #10170e; background: rgba(168,216,92,.94); font-size: 12px; }
+.fullscreen-btn {
+  position: absolute; z-index: 8; right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top));
+  width: 36px; height: 36px; border: 1px solid #78945d; color: #f7edcf;
+  background: rgba(8,17,12,.72); font-size: 23px; cursor: pointer;
+}
+@media (orientation: portrait) {
+  #game { visibility: hidden; }
+  #portrait-screen:not(.hidden) { display: grid; }
+  .touch-controls { display: none !important; }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  .panel { padding: 12px 20px; }
+  .main-btn { margin: 8px auto 4px; padding: 9px 20px; }
+  .hint { margin-top: 8px; }
+}
