@@ -429,3 +429,50 @@ footer {
     border-width: 4px;
   }
 }
+/* Ajuste para eliminar scroll vertical en PC */
+@media (min-width: 1000px) {
+  html, body {
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    padding-bottom: 0;
+  }
+
+  .game-shell {
+    margin-top: 5px;
+  }
+
+  .topbar {
+    min-height: 48px;
+  }
+
+  .intro {
+    margin-bottom: 5px;
+  }
+
+  .hud {
+    margin-bottom: 5px;
+  }
+
+  .message-panel {
+    margin-top: 5px;
+    min-height: 50px;
+    padding: 6px 12px;
+  }
+
+  .actions {
+    margin-top: 5px;
+    gap: 8px;
+  }
+
+  .action {
+    min-height: 40px;
+  }
+
+  footer {
+    margin-top: 5px;
+    padding-top: 5px;
+  }
+}
