@@ -759,7 +759,6 @@ function finishCrossing() {
 
     setTimeout(() => {
       modal(
-        '🏆',
         '¡ACERTIJO RESUELTO!',
         'Has conseguido cruzar el río sin perder a nadie.',
         true
