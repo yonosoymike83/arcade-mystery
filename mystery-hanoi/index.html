@@ -25,6 +25,14 @@
       <canvas id="game" width="960" height="540" aria-label="Torres de Hanoi. Selecciona una torre de origen y otra de destino."></canvas>
       
     </div>
+    <div class="win-overlay" id="win-modal" hidden>
+      <div class="win-card" role="dialog" aria-modal="true" aria-labelledby="win-title">
+        <div class="win-trophy" aria-hidden="true">🏆</div>
+        <h2 id="win-title">¡RETO COMPLETADO!</h2>
+        <p>Has conseguido trasladar los cinco discos a la torre de destino.</p>
+        <button id="continue-win" class="win-continue">CONTINUAR</button>
+      </div>
+    </div>
     <section class="message-panel" id="message" aria-live="polite"><span class="message-icon">!</span><div><b>INSTRUCCIONES</b><p>Mueve los cinco discos a la torre derecha. Solo puedes poner discos pequeños sobre discos grandes.</p></div></section>
     <section class="actions">
       <button id="restart" class="action secondary"><span>⟲</span> REINICIAR</button>
