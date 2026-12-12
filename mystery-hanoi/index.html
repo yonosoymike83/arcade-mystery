@@ -10,14 +10,11 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">✦</span><span>MYSTERY ARCADE<small>PUZZLE QUESTS</small></span></div>
-    <div class="game-name">MYSTERY <b>HANOI</b></div>
-    <div class="edition">16-BIT<br>ADVENTURE</div>
+    <div class="brand"><span class="brand-mark">✦</span><span>ARCADE MYSTERY CACHE</span></div>
   </header>
   <main class="game-shell">
     <section class="intro">
-      <div><p class="eyebrow">VIETNAM · THE ANCIENT CHALLENGE</p><h1>Las tres torres</h1><p class="subtitle">Traslada los cinco discos hasta la torre del templo. Piensa cada movimiento.</p></div>
-      <div class="mission-mark">05 <small>DISCOS</small></div>
+      <div><h1>Las torres Hanoi</h1></div>
     </section>
     <section class="hud" aria-label="Estado del juego">
       <div class="stat"><span>MOVIMIENTOS</span><strong id="moves">00</strong></div>
@@ -26,14 +23,14 @@
     </section>
     <div class="scene-frame">
       <canvas id="game" width="960" height="540" aria-label="Torres de Hanoi. Selecciona una torre de origen y otra de destino."></canvas>
-      <div class="scene-caption"><span>VALLE DE NINH BINH</span><span>STAGE 01 · HANOI</span></div>
+      
     </div>
-    <section class="message-panel" id="message" aria-live="polite"><span class="message-icon">!</span><div><b>OBJETIVO</b><p>Traslada los cinco discos a la torre de la derecha. Solo puedes colocar un disco pequeño sobre uno más grande.</p></div></section>
+    <section class="message-panel" id="message" aria-live="polite"><span class="message-icon">!</span><div><b>INSTRUCCIONES</b><p>Mueve los cinco discos a la torre derecha. Solo puedes poner discos pequeños sobre discos grandes.</p></div></section>
     <section class="actions">
       <button id="restart" class="action secondary"><span>⟲</span> REINICIAR</button>
       <button id="undo" class="action primary" disabled><span>↶</span> DESHACER</button>
     </section>
-    <footer><span>MYSTERY ARCADE</span><span>UN PUZZLE · UNA COORDENADA · UNA AVENTURA</span></footer>
+    <footer><span>GEOCACHING</span></footer>
   </main>
   <script src="game.js"></script>
 </body>
