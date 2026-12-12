@@ -7,14 +7,15 @@
   const movesEl = document.getElementById('moves'), progressEl = document.getElementById('progress');
   const messageEl = document.getElementById('message'), undoBtn = document.getElementById('undo');
   const restartBtn = document.getElementById('restart');
+  const copyBtn = document.getElementById('copy-coords');
   const W = canvas.width, H = canvas.height, pegX = [175,480,785], baseY = 425, diskH = 34;
   const diskWidths = [104,148,192,236,280];
   const wood = ['#e5c27b','#c18a4b','#a66a38','#89502d','#633a26'];
   let pegs = [[],[],[]], moves = 0, selected = null, history = [], won = false, message = 'Traslada los cinco discos a la torre de la derecha.';
-  let tick = 0, last = 0, raf = 0;
+  
   const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
   function reset(){pegs=[[5,4,3,2,1],[],[]];moves=0;selected=null;history=[];won=false;message='Traslada los cinco discos a la torre de la derecha.';updateUI();draw();}
-  function updateUI(){movesEl.textContent=String(moves).padStart(2,'0');progressEl.textContent=`${pegs[2].length}/5`;undoBtn.disabled=!history.length||won;messageEl.querySelector('p').textContent=won?`¡Reto completado en ${moves} movimientos! Coordenadas desbloqueadas: ${CACHE_COORDINATES}`:message;messageEl.querySelector('b').textContent=won?'¡MISIÓN COMPLETADA!':selected===null?'OBJETIVO':'DISCO SELECCIONADO';}
+  function updateUI(){movesEl.textContent=String(moves).padStart(2,'0');progressEl.textContent=`${pegs[2].length}/5`;undoBtn.disabled=!history.length||won;copyBtn.hidden=!won;messageEl.querySelector('p').textContent=won?`¡Reto completado en ${moves} movimientos! Coordenadas: ${CACHE_COORDINATES}`:message;messageEl.querySelector('b').textContent=won?'¡MISIÓN COMPLETADA!':selected===null?'OBJETIVO':'DISCO SELECCIONADO';}
   function save(){history.push({pegs:pegs.map(p=>[...p]),moves});}
   function tryPeg(i){if(won)return;if(selected===null){if(!pegs[i].length){message='Esta torre está vacía. Selecciona una torre que tenga discos.';}else{selected=i;message='Ahora selecciona la torre donde quieres colocar el disco.';}}else if(selected===i){selected=null;message='Selección cancelada.';}else{const from=pegs[selected],to=pegs[i],disk=from[from.length-1];if(to.length&&to[to.length-1]<disk){message='¡Ese disco es demasiado grande para colocarlo aquí!';selected=null;}else{save();from.pop();to.push(disk);moves++;selected=null;message='¡Buen movimiento! Sigue avanzando.';if(pegs[2].length===DISCS){won=true;message=`¡Has completado el reto en ${moves} movimientos!`;}}}updateUI();draw();}
   function undo(){if(!history.length||won)return;const s=history.pop();pegs=s.pegs.map(p=>[...p]);moves=s.moves;selected=null;message='Movimiento deshecho. Puedes intentarlo de nuevo.';updateUI();draw();}
@@ -63,12 +64,13 @@
     });});
   }
   function draw(){ctx.clearRect(0,0,W,H);drawBackground();drawBoard();
-    if(selected!==null){const disk=pegs[selected][pegs[selected].length-1];const bob=Math.sin(tick*.006)*5;drawDisk(disk,pegX[selected],baseY-315+bob,true);}
-    if(won){rect(145,245,670,150,'rgba(7,20,12,.94)');rect(151,251,658,138,'#e9bd57');rect(157,257,646,126,'#173d27');ctx.textAlign='center';ctx.font='bold 28px monospace';ctx.fillStyle='#ffe28a';ctx.fillText('¡RETO COMPLETADO!',480,307);ctx.font='bold 16px monospace';ctx.fillStyle='#fff5d8';ctx.fillText('COORDENADAS DESBLOQUEADAS',480,345);ctx.font='bold 13px monospace';ctx.fillStyle='#b9e36b';ctx.fillText('GEOCACHING',480,370);}
+    if(selected!==null){const disk=pegs[selected][pegs[selected].length-1];drawDisk(disk,pegX[selected],baseY-315,true);}
+    if(won){rect(145,245,670,150,'rgba(7,20,12,.94)');rect(151,251,658,138,'#e9bd57');rect(157,257,646,126,'#173d27');ctx.textAlign='center';ctx.font='12px "Press Start 2P", monospace';ctx.fillStyle='#ffe28a';ctx.fillText('¡RETO COMPLETADO!',480,307);ctx.font='8px "Press Start 2P", monospace';ctx.fillStyle='#fff5d8';ctx.fillText('COORDENADAS DESBLOQUEADAS',480,345);ctx.font='7px "Press Start 2P", monospace';ctx.fillStyle='#b9e36b';ctx.fillText('GEOCACHING',480,370);}
   }
-  function animate(t){if(!last)last=t;const dt=Math.min(40,t-last);last=t;tick+=dt;draw();raf=requestAnimationFrame(animate);}
-  canvas.addEventListener('pointerdown',ev=>{const r=canvas.getBoundingClientRect();const x=(ev.clientX-r.left)*W/r.width;const i=pegX.reduce((best,px,j)=>Math.abs(px-x)<Math.abs(pegX[best]-x)?j:best,0);tryPeg(i);});
+    canvas.addEventListener('pointerdown',ev=>{const r=canvas.getBoundingClientRect();const x=(ev.clientX-r.left)*W/r.width;const i=pegX.reduce((best,px,j)=>Math.abs(px-x)<Math.abs(pegX[best]-x)?j:best,0);tryPeg(i);});
   restartBtn.addEventListener('click',reset);undoBtn.addEventListener('click',undo);
+  copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(CACHE_COORDINATES);messageEl.querySelector('p').textContent='Coordenadas copiadas: '+CACHE_COORDINATES;}catch(e){messageEl.querySelector('p').textContent='Coordenadas: '+CACHE_COORDINATES;}});
+
   window.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&selected!==null){selected=null;message='Selección cancelada.';updateUI();draw();}});
-  reset();if(!raf)raf=requestAnimationFrame(animate);
+  reset();if(document.fonts&&document.fonts.ready){document.fonts.ready.then(draw);}
 })();
