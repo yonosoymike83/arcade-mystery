@@ -88,7 +88,21 @@
   }
   function draw(){ctx.clearRect(0,0,W,H);drawBackground();drawBoard();
     if(selected!==null){const disk=pegs[selected][pegs[selected].length-1];drawDisk(disk,pegX[selected],baseY-315,true);}
-    if(won){rect(145,245,670,150,'rgba(7,20,12,.94)');rect(151,251,658,138,'#e9bd57');rect(157,257,646,126,'#173d27');ctx.textAlign='center';ctx.font='12px "Press Start 2P", monospace';ctx.fillStyle='#ffe28a';ctx.fillText('¡RETO COMPLETADO!',480,307);ctx.font='8px "Press Start 2P", monospace';ctx.fillStyle='#fff5d8';ctx.fillText('COORDENADAS DESBLOQUEADAS',480,345);ctx.font='7px "Press Start 2P", monospace';ctx.fillStyle='#b9e36b';ctx.fillText('GEOCACHING',480,370);}
+    if(won){
+      rect(105,225,750,190,'rgba(7,20,12,.96)');
+      rect(111,231,738,178,'#e9bd57');
+      rect(117,237,726,166,'#173d27');
+      ctx.textAlign='center';
+      ctx.font='22px "Press Start 2P", monospace';
+      ctx.fillStyle='#ffe28a';
+      ctx.fillText('¡RETO COMPLETADO!',480,295);
+      ctx.font='13px "Press Start 2P", monospace';
+      ctx.fillStyle='#fff5d8';
+      ctx.fillText('COORDENADAS DESBLOQUEADAS',480,345);
+      ctx.font='10px "Press Start 2P", monospace';
+      ctx.fillStyle='#b9e36b';
+      ctx.fillText('GEOCACHING',480,378);
+    }
   }
     canvas.addEventListener('pointerdown',ev=>{const r=canvas.getBoundingClientRect();const x=(ev.clientX-r.left)*W/r.width;const i=pegX.reduce((best,px,j)=>Math.abs(px-x)<Math.abs(pegX[best]-x)?j:best,0);tryPeg(i);});
   restartBtn.addEventListener('click',reset);undoBtn.addEventListener('click',undo);
