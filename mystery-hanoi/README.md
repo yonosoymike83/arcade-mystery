@@ -20,3 +20,6 @@ Sube la carpeta `mystery-hanoi` al mismo nivel que los demás juegos de Mystery 
 - Incluye reinicio y deshacer.
 
 Antes de publicar, sustituye `CACHE_COORDINATES` en `game.js` por las coordenadas definitivas del geocaché.
+
+
+Ajuste visual: las tres torres se apoyan directamente sobre el puente del fondo; se ha eliminado la plataforma dibujada adicional. El pie de GEOCACHING queda separado por una línea verde.

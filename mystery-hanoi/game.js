@@ -7,7 +7,7 @@
   const movesEl = document.getElementById('moves'), progressEl = document.getElementById('progress');
   const messageEl = document.getElementById('message'), undoBtn = document.getElementById('undo');
   const restartBtn = document.getElementById('restart');
-  const W = canvas.width, H = canvas.height, pegX = [175,480,785], baseY = 530, diskH = 34;
+  const W = canvas.width, H = canvas.height, pegX = [175,480,785], baseY = 425, diskH = 34;
   const diskWidths = [104,148,192,236,280];
   const wood = ['#e5c27b','#c18a4b','#a66a38','#89502d','#633a26'];
   let pegs = [[],[],[]], moves = 0, selected = null, history = [], won = false, message = 'Traslada los cinco discos a la torre de la derecha.';
@@ -23,19 +23,25 @@
   // El paisaje se muestra como imagen de fondo CSS para conservar todos sus detalles.
   // El canvas queda transparente y dibuja únicamente el tablero y sus elementos pixel art.
   function drawBackground(){}
-  function drawPlatform(){// polished carved timber plinth
-    rect(42,529,876,31,'#4d2b1d');rect(42,520,876,13,'#8a4d29');rect(46,520,868,5,'#f1bd62');rect(50,543,860,5,'#bd7940');
-    for(let x=58;x<910;x+=58){rect(x,526,48,2,'#e6a45a');rect(x+7,546,36,2,'#61351f');rect(x+23,522,2,15,'#5d351f');}
-    for(let x=100;x<900;x+=190){rect(x,554,15,20,'#63391f');rect(x+2,554,5,16,'#b8783b');}
-  }
+  // Las torres descansan directamente sobre el puente del fondo.
+  // No se dibuja una segunda plataforma: el puente de la ilustración hace de base.
   function drawPeg(i){const x=pegX[i];
-    // stone-and-lacquer pedestal
-    rect(x-78,510,156,15,'#3b2b1d');rect(x-72,503,144,10,'#b77a3b');rect(x-66,499,132,5,'#f0c66f');
-    // carved timber upright, taller and more prominent
-    rect(x-10,245,20,254,'#4a2b1c');rect(x-7,248,14,246,'#a86632');rect(x-3,250,4,238,'#e4b46a');rect(x-15,240,30,10,'#55301c');rect(x-12,235,24,6,'#e8bd69');
-    for(let y=270;y<485;y+=34){rect(x-10,y,20,2,'#6d3d22');rect(x-7,y+4,14,2,'#d99b4c');}
-    rect(x-6,226,12,9,'#c38b46');rect(x-4,219,8,7,'#f0d18a');
-    if(selected===i){rect(x-50,490,100,5,'#f6d96e');rect(x-42,484,84,3,'#fff0ae');}
+    // Pequeña zapata de madera apoyada en el tablero del puente
+    rect(x-48,baseY-7,96,8,'#4a2a1b');
+    rect(x-44,baseY-7,88,3,'#e1ad5d');
+    // Poste vertical tallado
+    rect(x-10,baseY-258,20,251,'#4a2b1c');
+    rect(x-7,baseY-255,14,244,'#a86632');
+    rect(x-3,baseY-252,4,236,'#e4b46a');
+    rect(x-15,baseY-265,30,8,'#55301c');
+    rect(x-12,baseY-270,24,6,'#e8bd69');
+    for(let y=baseY-235;y<baseY-25;y+=34){
+      rect(x-10,y,20,2,'#6d3d22');
+      rect(x-7,y+4,14,2,'#d99b4c');
+    }
+    rect(x-6,baseY-280,12,9,'#c38b46');
+    rect(x-4,baseY-287,8,7,'#f0d18a');
+    if(selected===i){rect(x-50,baseY-13,100,4,'#f6d96e');rect(x-42,baseY-18,84,3,'#fff0ae');}
   }
   function drawDisk(disk,x,y,isSelected=false){const w=diskWidths[disk-1],h=diskH,left=x-w/2;const c=wood[disk-1];
     ctx.save();if(isSelected){ctx.shadowColor='#ffe58a';ctx.shadowBlur=18;}
@@ -50,17 +56,14 @@
     if(isSelected){rect(left-1,y-5,w+2,2,'#fff1a8');}
   }
   function drawBoard(){pegs.forEach((stack,i)=>{drawPeg(i);stack.forEach((disk,j)=>{
-      // Cuando un disco está seleccionado se dibuja únicamente en su posición flotante.
-      // No lo pintamos también dentro de la pila para evitar el efecto de duplicado.
+      // El disco seleccionado solo se representa en su posición flotante.
       if(selected===i && j===stack.length-1) return;
       const y=baseY-(j+1)*diskH;
       drawDisk(disk,pegX[i],y,false);
     });});
-    // small engraved labels
-    const labels=['ORIGEN','PUENTE','DESTINO'];labels.forEach((s,i)=>{rect(pegX[i]-48,570,96,22,'#4b2c1b');rect(pegX[i]-45,573,90,16,'#e8c77d');ctx.fillStyle='#4b3822';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText(s,pegX[i],585);});
   }
-  function draw(){ctx.clearRect(0,0,W,H);drawBackground();drawPlatform();drawBoard();
-    if(selected!==null){const disk=pegs[selected][pegs[selected].length-1];const bob=Math.sin(tick*.006)*5;drawDisk(disk,pegX[selected],185+bob,true);}
+  function draw(){ctx.clearRect(0,0,W,H);drawBackground();drawBoard();
+    if(selected!==null){const disk=pegs[selected][pegs[selected].length-1];const bob=Math.sin(tick*.006)*5;drawDisk(disk,pegX[selected],baseY-315+bob,true);}
     if(won){rect(145,245,670,150,'rgba(7,20,12,.94)');rect(151,251,658,138,'#e9bd57');rect(157,257,646,126,'#173d27');ctx.textAlign='center';ctx.font='bold 28px monospace';ctx.fillStyle='#ffe28a';ctx.fillText('¡RETO COMPLETADO!',480,307);ctx.font='bold 16px monospace';ctx.fillStyle='#fff5d8';ctx.fillText('COORDENADAS DESBLOQUEADAS',480,345);ctx.font='bold 13px monospace';ctx.fillStyle='#b9e36b';ctx.fillText('GEOCACHING',480,370);}
   }
   function animate(t){if(!last)last=t;const dt=Math.min(40,t-last);last=t;tick+=dt;draw();raf=requestAnimationFrame(animate);}
