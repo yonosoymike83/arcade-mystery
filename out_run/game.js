@@ -69,8 +69,8 @@
   let rankingScoreSaved = false;
 
   // Cambia esta línea cuando tengas las coordenadas definitivas.
-  const CACHE_COORDINATES = 'COORDENADAS PENDIENTES';
-
+  const CACHE_COORDINATES = '41° 39.711 N, 002° 42.698 E';
+  
   let cacheOverlay = null;
   let cacheCopyButton = null;
   let cacheModalOpen = false;
