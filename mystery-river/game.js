@@ -718,14 +718,14 @@ function showCoordinates() {
     label.textContent = 'COORDENADAS DEL MYSTERY CACHE';
     label.style.display = 'block';
     label.style.marginBottom = '8px';
-    label.style.font = 'inherit';
+    label.style.font = "8px 'Press Start 2P'";
     label.style.color = '#315b37';
 
     const value = document.createElement('p');
     value.id = 'coordinates-value';
     value.textContent = MYSTERY_COORDINATES;
     value.style.margin = '0 0 9px';
-    value.style.font = 'inherit';
+    value.style.font = "8px/1.9 'Press Start 2P'";
     value.style.fontWeight = 'bold';
     value.style.letterSpacing = '0.04em';
     value.style.overflowWrap = 'anywhere';
@@ -741,8 +741,7 @@ function showCoordinates() {
     copy.style.border = '3px solid #315b37';
     copy.style.borderRadius = '4px';
     copy.style.boxShadow = 'inset 0 0 0 2px #d5bd83';
-    copy.style.font = 'inherit';
-    copy.style.fontSize = '0.85em';
+    copy.style.font = "8px 'Press Start 2P'";
     copy.style.cursor = 'pointer';
     copy.style.touchAction = 'manipulation';
 
