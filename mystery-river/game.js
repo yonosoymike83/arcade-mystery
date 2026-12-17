@@ -734,7 +734,8 @@ function showCoordinates() {
     copy.id = 'copy-coordinates';
     copy.type = 'button';
     copy.textContent = 'COPIAR COORDENADAS';
-    copy.style.display = 'inline-block';
+    copy.style.display = 'block';
+    copy.style.margin = '0 auto';
     copy.style.padding = '9px 12px';
     copy.style.background = '#fff2d2';
     copy.style.color = '#263d2b';
