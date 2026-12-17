@@ -695,6 +695,91 @@ function modal(icon, title, text, success = false) {
 
 
 /* ---------------------------------------------------------
+   10.1 COORDENADAS DEL MYSTERY CACHE
+   Se muestran en el recuadro inferior izquierdo al resolverlo.
+   --------------------------------------------------------- */
+
+const MYSTERY_COORDINATES = 'N 41 53.360 E 2 48.330';
+
+function showCoordinates() {
+  const dialogue = document.querySelector('.dialogue');
+  if (!dialogue) return;
+
+  let block = $('coordinates-block');
+
+  if (!block) {
+    block = document.createElement('div');
+    block.id = 'coordinates-block';
+    block.style.marginTop = '12px';
+    block.style.paddingTop = '10px';
+    block.style.borderTop = '2px dashed #55734b';
+
+    const label = document.createElement('b');
+    label.textContent = 'COORDENADAS DEL MYSTERY CACHE';
+    label.style.display = 'block';
+    label.style.marginBottom = '8px';
+    label.style.font = 'inherit';
+    label.style.color = '#315b37';
+
+    const value = document.createElement('p');
+    value.id = 'coordinates-value';
+    value.textContent = MYSTERY_COORDINATES;
+    value.style.margin = '0 0 9px';
+    value.style.font = 'inherit';
+    value.style.fontWeight = 'bold';
+    value.style.letterSpacing = '0.04em';
+    value.style.overflowWrap = 'anywhere';
+
+    const copy = document.createElement('button');
+    copy.id = 'copy-coordinates';
+    copy.type = 'button';
+    copy.textContent = 'COPIAR COORDENADAS';
+    copy.style.display = 'inline-block';
+    copy.style.padding = '9px 12px';
+    copy.style.background = '#fff2d2';
+    copy.style.color = '#263d2b';
+    copy.style.border = '3px solid #315b37';
+    copy.style.borderRadius = '4px';
+    copy.style.boxShadow = 'inset 0 0 0 2px #d5bd83';
+    copy.style.font = 'inherit';
+    copy.style.fontSize = '0.85em';
+    copy.style.cursor = 'pointer';
+    copy.style.touchAction = 'manipulation';
+
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(MYSTERY_COORDINATES);
+        copy.textContent = '¡COORDENADAS COPIADAS!';
+      } catch (error) {
+        // Alternativa para navegadores que no permiten Clipboard API.
+        const field = document.createElement('textarea');
+        field.value = MYSTERY_COORDINATES;
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        copy.textContent = copied
+          ? '¡COORDENADAS COPIADAS!'
+          : 'SELECCIONA Y COPIA';
+      }
+    });
+
+    block.append(label, value, copy);
+    dialogue.appendChild(block);
+  }
+
+  block.classList.remove('hidden');
+}
+
+function hideCoordinates() {
+  const block = $('coordinates-block');
+  if (block) block.classList.add('hidden');
+}
+
+
+/* ---------------------------------------------------------
    11. FINALIZACIÓN DE LOS CRUCES Y REGLAS DEL ACERTIJO
    --------------------------------------------------------- */
 
@@ -852,6 +937,7 @@ function reset() {
 
   $('modal').classList.add('hidden');
   $('cross').disabled = false;
+  hideCoordinates();
 
   msg(
     'DIARIO DEL VIAJERO',
@@ -902,8 +988,9 @@ $('again').addEventListener('click', () => {
   } else {
     msg(
       '¡ENHORABUENA!',
-      'Aquí podremos mostrar las coordenadas del Mystery Cache.'
+      'Has resuelto el acertijo. ¡Aquí tienes las coordenadas del Mystery Cache!'
     );
+    showCoordinates();
   }
 });
 
